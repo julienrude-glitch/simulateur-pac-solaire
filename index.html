@@ -22,6 +22,7 @@
   --forest:#2F6146; --forest-soft:#B5CFBE; --slate:#2D5B82; --lichen:#FFFFFF; --alert:#8C3A45;
   --c-gaz:#A9472A; --c-bois:#7FA03A; --c-grid:#2E6CB8; --c-sun:#D4950F; --c-sun-line:#8F6300; --c-gain:#2F6146; --c-loss:#8C3A45;
   --on-dark:#FFFFFF; --on-sun:#0B0B0B; --grid-line:#DBE7F2; --axis:#9AAFC1;
+  --c-heat:#7A4FC4; --c-ecs:#008F7D; --c-oth:#B6C4D2;
   --font-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-head:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;
   --barH:76px;
@@ -33,6 +34,7 @@
     --forest:#86C29C; --forest-soft:#2E5240; --slate:#93BEE3; --lichen:#1F3346; --alert:#E3909B;
     --c-gaz:#BE5631; --c-bois:#86A840; --c-grid:#4F8FDD; --c-sun:#C99418; --c-sun-line:#E2B44E; --c-gain:#86C29C; --c-loss:#E3909B;
     --grid-line:#223140; --axis:#46596B; color-scheme:dark;
+    --c-heat:#A58BEA; --c-ecs:#2FAE9C; --c-oth:#3E5163;
   }
 }
 :root[data-theme="dark"]{
@@ -40,11 +42,12 @@
   --forest:#86C29C; --forest-soft:#2E5240; --slate:#93BEE3; --lichen:#1F3346; --alert:#E3909B;
   --c-gaz:#BE5631; --c-bois:#86A840; --c-grid:#4F8FDD; --c-sun:#C99418; --c-sun-line:#E2B44E; --c-gain:#86C29C; --c-loss:#E3909B;
   --grid-line:#223140; --axis:#46596B; color-scheme:dark;
+  --c-heat:#A58BEA; --c-ecs:#2FAE9C; --c-oth:#3E5163;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,a,label,summary,select{-webkit-tap-highlight-color:transparent}
-.scen button:active,.btn:active,.radios label:active,.chip:active,nav.tabs button:active{transform:scale(.97)}
+.scen button:active,.btn:active,.radios label:active,.chip:active,.tlink:active{transform:scale(.97)}
 #cumChart svg,#moisChart svg,#energy svg,#briefEnergy svg{touch-action:pan-y}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--barH) + 12px)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
@@ -53,7 +56,7 @@ a{color:var(--slate)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--slate);outline-offset:2px;border-radius:3px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 h1,h2,h3{font-family:var(--font-head);font-weight:700;line-height:1.15;letter-spacing:-.01em;margin:0}
-h1{font-size:clamp(28px,4vw,42px)}
+h1{font-size:clamp(28px,3.2vw,38px)}
 h2{font-size:clamp(21px,2.4vw,27px);margin-bottom:6px}
 h3{font-size:18px}
 p{margin:0}
@@ -63,24 +66,34 @@ p{margin:0}
 .muted{color:var(--ink-2)}
 .m-only{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.ref{font-size:12px;font-weight:700;text-decoration:none;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin:0 1px;white-space:nowrap}
-.est{font-size:12px;color:var(--ink-2);border:1px dashed var(--ink-2);border-radius:4px;padding:0 4px;white-space:nowrap}
+.ref{font-size:.7em;font-weight:700;text-decoration:none;color:var(--slate);position:relative;top:-.5em;line-height:0;padding:6px 2px;margin:-6px 0 -6px 1px;white-space:nowrap}
+.ref:hover{text-decoration:underline}
+.ref-sep{font-size:.7em;color:var(--slate);position:relative;top:-.5em;line-height:0}
+.est{font-size:.86em;font-style:italic;color:var(--ink-2);text-decoration:underline dotted;text-underline-offset:3px;white-space:nowrap}
+.ic{width:1em;height:1em;vertical-align:-.13em;flex-shrink:0}
+.legend .ic{width:15px;height:15px;margin-right:6px;vertical-align:-3px}
+.radios label .ic{margin-right:7px;width:15px;height:15px}
+td.ri{display:flex;gap:9px;align-items:baseline}
+td.ri .ic{color:var(--ink-2);position:relative;top:2px}
+td.ri .ic-sp{display:inline-block;width:1em;flex-shrink:0}
+#moisMode[hidden]{display:none}
 
 /* En-tête */
-header.top{padding:34px 0 20px}
-.top-row{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+header.top{padding:30px 0 18px}
+.top-row{display:flex;gap:20px;align-items:flex-start;justify-content:space-between}
+.top-side{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.top-nav{display:flex;gap:2px}
+.tlink{font:inherit;font-weight:700;font-size:15px;color:var(--ink-2);background:transparent;border:0;border-bottom:3px solid transparent;padding:8px 10px 6px;cursor:pointer;white-space:nowrap}
+.tlink:hover{color:var(--ink)}
+.tlink[aria-current="page"]{color:var(--ink);border-bottom-color:var(--forest)}
+.theme-btn{display:inline-flex;align-items:center;gap:8px;margin-left:10px}
+.lead-short,.print-only{display:none}
 .btn{white-space:nowrap;font:inherit;font-size:14px;font-weight:700;padding:8px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
 .btn:hover{background:var(--paper-2)}
 
-/* Onglets et barre de projet, toujours visibles */
+/* Barre des étapes et des projets, toujours visible */
 .sticky{position:sticky;top:0;z-index:30;background:var(--paper)}
-nav.tabs{border-bottom:1px solid var(--rule)}
-nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav.tabs button{font:inherit;font-weight:700;font-size:15px;color:var(--ink-2);background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 12px 10px;cursor:pointer;white-space:nowrap}
-nav.tabs button:hover{color:var(--ink)}
-nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--forest)}
-body[data-tab="met"] .bar{display:none}
-.bar{border-bottom:1px solid var(--ink)}
+.bar{border-bottom:1px solid var(--ink);border-top:1px solid var(--rule)}
 .more-links{font-size:14px;margin-top:14px;color:var(--ink-2)}
 .bar .wrap{display:flex;align-items:center;gap:10px 30px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
 .scen{display:inline-flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
@@ -107,15 +120,34 @@ dl.facts{margin:0;border-top:1px solid var(--ink)}
 dl.facts div{display:grid;grid-template-columns:minmax(150px,210px) 1fr;gap:4px 16px;padding:10px 0;border-bottom:1px solid var(--rule)}
 dl.facts dt{font-weight:700}
 dl.facts dd{margin:0}
-.keys{display:flex;gap:26px;margin-left:auto;align-items:baseline}
+.keys{display:grid;grid-template-columns:repeat(3,auto);column-gap:26px;row-gap:2px;margin-left:auto;align-items:baseline}
+.kproj{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--forest);line-height:1.2}
 .key{line-height:1.15}
 .key b{display:block;font-family:var(--font-head);font-size:23px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .key span{font-size:13px;color:var(--ink-2)}
+.delta{display:inline-block;margin-left:8px;font:700 13px/1.5 var(--font-body);padding:0 7px;border-radius:999px;vertical-align:4px;font-style:normal;animation:dIn .2s ease-out}
+.delta.good{color:var(--forest);background:color-mix(in srgb,var(--forest) 14%,transparent)}
+.delta.bad{color:var(--alert);background:color-mix(in srgb,var(--alert) 14%,transparent)}
+.key .dlab{display:none;font-weight:700}
+.key .dlab.good{color:var(--forest)} .key .dlab.bad{color:var(--alert)}
+@keyframes dIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .key.neg b{color:var(--alert)}
 
 /* Simulateur : formulaire et résultats */
 .sim{display:grid;grid-template-columns:minmax(0,450px) minmax(0,1fr);gap:44px;align-items:start;padding-top:28px}
 .res{padding:0 0 28px}
+.adj-h{margin-bottom:12px}
+.adj-link{font-size:15px;margin:-6px 0 14px}
+ol.steps{list-style:none;counter-reset:st;margin:4px 0 0;padding:0}
+ol.steps li{counter-increment:st;display:grid;grid-template-columns:30px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.45}
+ol.steps li::before{content:counter(st);font-family:var(--font-head);font-weight:700;color:var(--paper);background:var(--forest);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;margin-top:1px}
+.share{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:24px;padding-top:16px;border-top:1px solid var(--rule)}
+.share .btn[hidden],.share-note[hidden],.share-url[hidden],.notice[hidden]{display:none}
+.share-note{flex-basis:100%;font-size:13px;color:var(--ink-2)}
+.share-url{flex-basis:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--lichen);color:var(--ink)}
+.notice{background:var(--paper-2);border-bottom:1px solid var(--rule)}
+.notice p{padding:10px 0;font-size:15px}
+.notice button{all:unset;cursor:pointer;font-weight:700;color:var(--slate);text-decoration:underline;text-underline-offset:3px;margin-left:10px}
 .form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
 .form-actions .count{font-size:14px;color:var(--ink-2)}
 fieldset.g{border:0;border-top:2px solid var(--ink);margin:0 0 28px;padding:12px 0 0;min-width:0}
@@ -124,17 +156,37 @@ fieldset.g .gi{font-size:14px;color:var(--ink-2);margin:2px 0 4px}
 fieldset.g[hidden],.cat[hidden],#ceeBox[hidden],#sizesBlock[hidden]{display:none}
 .f{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
 .f[hidden]{display:none}
-.f > label,.f > .lab{font-weight:700;line-height:1.3}
-.f .ctl{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.f .lw{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.f .lw > label,.f .lw > .lab{font-weight:700;line-height:1.3}
+.f .ctl{display:flex;align-items:center;gap:6px;justify-content:flex-start;width:204px}
 .f.wide{grid-template-columns:1fr}
-.f.wide .ctl{justify-content:flex-start}
-.f input[type=text]{width:118px;font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:7px 9px;border:1px solid var(--rule);border-radius:6px;background:var(--lichen);color:var(--ink)}
+.f.wide .ctl{justify-content:flex-start;width:auto}
+.f input[type=text]{width:132px;font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:7px 9px;border:1px solid var(--rule);border-radius:6px;background:var(--lichen);color:var(--ink)}
 .f input[type=text]::placeholder{color:var(--ink-2);opacity:1}
-.f input.cp{width:96px;text-align:left;letter-spacing:.04em}
+.f input.cp{text-align:left;letter-spacing:.04em}
 .f select{font:inherit;padding:7px 9px;border:1px solid var(--rule);border-radius:6px;background:var(--lichen);color:var(--ink);max-width:100%;width:100%}
 .f input[aria-invalid="true"],.f select[aria-invalid="true"]{border-color:var(--alert);outline:2px solid var(--alert)}
 .f input[type=checkbox]{width:22px;height:22px;accent-color:var(--forest);margin:0}
-.f .unit{font-size:14px;color:var(--ink-2);min-width:2.6em}
+.f .unit{font-size:14px;color:var(--ink-2)}
+.ex{font-size:12px;font-weight:700;color:var(--c-sun-line);border:1px solid currentColor;border-radius:999px;padding:0 7px;line-height:1.45}
+.ex[hidden],.exrow[hidden]{display:none}
+.f input.is-ex{border-style:dashed;border-color:var(--c-sun-line)}
+.exrow{grid-column:1/-1;font-size:14px;color:var(--c-sun-line);line-height:1.45}
+.exkeep,.exgo,.hmore{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.exkeep:focus-visible,.exgo:focus-visible,.hmore:focus-visible{outline:3px solid var(--slate);outline-offset:2px;border-radius:3px}
+.hmore{color:var(--slate);font-size:13px;white-space:nowrap}
+.exbox{font-size:15px;border-left:4px solid var(--c-sun-line);padding:6px 0 6px 14px;margin:14px 0 4px;max-width:90ch}
+.exbox .exgo{color:var(--ink)}
+.exbox.done{border-left-color:var(--forest);color:var(--ink-2)}
+.rex{display:block;margin-top:6px;color:var(--c-sun-line);font-weight:700}
+.recap .rex button{color:var(--c-sun-line)}
+details.adv{border-bottom:1px solid var(--rule)}
+details.adv[hidden]{display:none}
+details.adv > summary{cursor:pointer;font-weight:700;padding:12px 0;color:var(--slate)}
+details.adv > summary::marker{color:var(--slate)}
+details.adv .adv-n{color:var(--ink-2);font-weight:400}
+details.adv[open] > summary{border-bottom:1px solid var(--rule)}
+details.adv .f:last-child{border-bottom:0}
 .f .help{grid-column:1/-1;font-size:14px;color:var(--ink-2);line-height:1.45}
 .f .out{grid-column:1/-1;font-size:14px;font-weight:700;color:var(--forest);line-height:1.45}
 .f .out:empty,.f .warn:empty{display:none}
@@ -216,7 +268,7 @@ dl.method dt,dl.method dd{margin:0;padding:12px 0;border-bottom:1px solid var(--
 dl.method dt{font-weight:700;padding-right:18px}
 dl.method dd{max-width:90ch}
 ol.sources{padding-left:0;list-style:none;margin:0}
-ol.sources li{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+ol.sources li{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
 ol.sources li:target{background:var(--lichen)}
 ol.sources .sid{font-weight:700;font-variant-numeric:tabular-nums}
 ol.sources a{word-break:break-word}
@@ -232,17 +284,22 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
   .form2{grid-template-columns:minmax(0,1fr)}
   .sim{grid-template-columns:minmax(0,1fr);gap:20px}
   .sim > *{min-width:0}
+  .sim > .res{order:-1}
+  .adj{border-top:2px solid var(--ink);padding-top:16px}
   .rule{grid-template-columns:1fr}
 }
 @media (max-width:700px){
   .sticky{display:contents}
   .bar{position:sticky;top:0;z-index:30;background:var(--paper)}
   .bar .wrap{gap:6px 14px;padding-top:6px!important;padding-bottom:6px!important}
-  nav.tabs button{min-height:44px}
   .btn{min-height:44px;padding:10px 14px}
   .chip{min-height:40px;padding:8px 14px}
   .radios label{min-height:44px;padding:10px 14px;display:inline-flex;align-items:center}
   .f input[type=text]{width:150px;min-height:44px}
+  .f .ctl{width:auto}
+  details.adv > summary{padding:14px 0}
+  .exkeep,.exgo,.hmore{padding:12px 3px;margin:-12px -3px}
+  .ref{padding:12px 4px;margin:-12px -2px -12px 0}
   .f select{min-height:44px}
   .f input[type=checkbox]{width:28px;height:28px}
   .f > label,.f > .lab{padding:3px 0}
@@ -256,17 +313,29 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
   .wrap{padding-left:16px;padding-right:16px}
   .sim{padding-top:20px}
   .just{text-align:left;hyphens:manual}
-  header.top{padding:22px 0 14px}
-  .top-row{flex-direction:column-reverse;gap:10px}
+  header.top{padding:14px 0 2px}
+  h1{font-size:26px}
+  .top-row{display:grid;grid-template-columns:1fr auto;grid-template-areas:"main theme" "links links";gap:2px 12px}
+  .top-side{display:contents}
+  .top-main{grid-area:main}
+  .top-nav{grid-area:links;margin-left:-10px}
+  .tlink{min-height:44px;font-size:14px}
+  .theme-btn{grid-area:theme;margin:0;padding:0;width:44px;height:44px;justify-content:center}
+  .tb-t{display:none}
+  .lead-long{display:none}
+  .lead-short{display:block;font-size:15px;margin-top:6px}
+  body[data-tab="sim"][data-view="res"] .kproj{display:none}
   .scen button{padding:6px 4px}
   .bar .wrap{gap:8px 14px;padding-top:8px;padding-bottom:8px}
-  nav.tabs button{font-size:14px;padding:10px 10px 8px}
   .scen{width:100%}
   .scen button{flex:1 1 0;min-width:0;font-size:13px;white-space:normal;line-height:1.15;padding:4px 2px;min-height:44px}
   .view-pad{padding-top:20px}
-  .keys{margin-left:0;gap:16px;width:100%;justify-content:space-between}
+  .keys{margin-left:0;column-gap:12px;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
   .key b{font-size:16px}
   .key span{font-size:12px}
+  .key .delta{display:none}
+  .key.has-delta .klab{display:none}
+  .key.has-delta .dlab{display:inline}
   .f{grid-template-columns:1fr}
   .f .ctl{justify-content:flex-start}
   dl.method{grid-template-columns:1fr}
@@ -284,15 +353,24 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
   .bar{position:static}
 }
 @media print{
-  .sticky{position:static}
-  nav.tabs{display:none}
-  [role="tabpanel"][hidden]{display:block!important}
-  .scen,.btn,.chips,.tip,.form-actions,.radios.sm{display:none!important}
-  .view[hidden]{display:block!important}
-  body{font-size:11pt;background:#fff;color:#000}
-  .sim{grid-template-columns:1fr}
-  details.more{display:block}
-  .f input,.f select{background:#fff;border:0}
+  :root{--paper:#fff!important;--paper-2:#F1F5F9!important;--ink:#111!important;--ink-2:#444!important;--rule:#ccc!important;--forest:#2F6146!important;--slate:#2D5B82!important;--lichen:#fff!important;--alert:#8C3A45!important;
+    --c-gaz:#A9472A!important;--c-bois:#7FA03A!important;--c-grid:#2E6CB8!important;--c-sun:#D4950F!important;--c-sun-line:#8F6300!important;--c-gain:#2F6146!important;--c-loss:#8C3A45!important;
+    --grid-line:#ddd!important;--axis:#999!important;--c-heat:#7A4FC4!important;--c-ecs:#008F7D!important;--c-oth:#B6C4D2!important;color-scheme:light}
+  body{background:#fff;font-size:10.5pt}
+  .sticky,.bar{position:static!important}
+  .top-side,.scen,.btn,.chips,.tip,.form-actions,.radios.sm,#formRes,.adj-h,.adj-link,.share,.exbox,.notice,.hmore,details.adv,.noprint,.more-links,#moisMode{display:none!important}
+  .lead-short{display:none!important} .lead-long{display:block!important}
+  .print-only{display:block!important;margin-top:6px;font-weight:700}
+  .wrap{max-width:none;padding:0 4mm}
+  .sim{grid-template-columns:1fr;gap:0}
+  .sim > .res{order:0}
+  details.more > summary{list-style:none;pointer-events:none}
+  details.more > summary::-webkit-details-marker{display:none}
+  section.block{padding-top:16px}
+  tr,.rule,.chart,.energy,ol.steps li,.cat,ul.checks li{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  a{color:inherit;text-decoration:none}
+  .scen-t td.lab button{text-decoration:none}
 }
 </style>
 </head>
@@ -300,23 +378,24 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
 <header class="top">
   <div class="wrap">
     <div class="top-row">
-      <div>
+      <div class="top-main">
         <h1>Pompe à chaleur et panneaux solaires</h1>
-        <p class="lead just">Remplissez votre situation dans « Données d'entrée », puis choisissez un projet : les aides, le reste à charge et les économies d'énergie se recalculent à chaque saisie. Barèmes et prix à jour au 25 décembre 2026.</p>
+        <p class="lead just lead-long">Remplissez votre situation dans « Données d'entrée », puis choisissez un projet : les aides, le reste à charge et les économies d'énergie se recalculent à chaque saisie. Barèmes et prix à jour au 25 décembre 2026.</p>
+        <p class="lead lead-short">Aides, reste à charge et économies selon votre situation. À jour au 25 décembre 2026.</p>
+        <p class="print-only" id="printMeta"></p>
       </div>
-      <button class="btn" id="themeBtn" type="button" aria-label="Changer de thème">Thème : auto</button>
+      <div class="top-side">
+        <nav class="top-nav" aria-label="Informations">
+          <button type="button" class="tlink" id="tab-reg" data-tab="reg">Règles</button>
+          <button type="button" class="tlink" id="tab-met" data-tab="met">Méthode et sources</button>
+        </nav>
+        <button class="btn theme-btn" id="themeBtn" type="button" aria-label="Thème : auto" title="Thème : auto"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2.7a7.3 7.3 0 0 1 0 14.6z" fill="currentColor"/></svg><span class="tb-t">Thème : auto</span></button>
+      </div>
     </div>
   </div>
 </header>
 
 <div class="sticky" id="sticky">
-<nav class="tabs" aria-label="Parties du simulateur">
-  <div class="wrap" role="tablist">
-    <button type="button" role="tab" id="tab-sim" aria-controls="p-sim" aria-selected="true" data-tab="sim">Simulation</button>
-    <button type="button" role="tab" id="tab-reg" aria-controls="p-reg" aria-selected="false" tabindex="-1" data-tab="reg">Règles</button>
-    <button type="button" role="tab" id="tab-met" aria-controls="p-met" aria-selected="false" tabindex="-1" data-tab="met">Méthode et sources</button>
-  </div>
-</nav>
 <div class="bar" id="bar">
   <div class="wrap">
     <div class="scen" role="group" aria-label="Données d'entrée, situation et projets">
@@ -327,6 +406,7 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
       <button type="button" data-scen="pv" aria-pressed="false">Panneaux seuls</button>
     </div>
     <div class="keys">
+      <div class="kproj" id="kProj"></div>
       <div class="key" id="kSave"><b>—</b><span>économisés par an</span></div>
       <div class="key" id="kRac"><b>—</b><span>à payer après aides</span></div>
       <div class="key" id="kPay"><b>—</b><span>pour rentabiliser</span></div>
@@ -336,11 +416,13 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
 </div>
 
 <main>
-<div role="tabpanel" id="p-sim" aria-labelledby="tab-sim">
+<div class="notice" id="linkNotice" hidden><div class="wrap"><p>Simulation ouverte depuis un lien : ses valeurs remplacent les vôtres dans ce navigateur. <button type="button" id="linkUndo">Revenir à mes valeurs</button> <button type="button" id="linkClose">Fermer</button></p></div></div>
+<div class="panel" id="p-sim" aria-label="Simulation">
 <section class="view" id="donnees" data-view="data" aria-labelledby="h-don">
   <div class="wrap view-pad">
     <h2 id="h-don">Données d'entrée</h2>
     <p class="lead just">Votre situation d'aujourd'hui, qui sert à tous les projets. Les valeurs de départ sont des exemples : remplacez-les par les vôtres, en vous aidant de vos factures.</p>
+    <div class="exbox" id="exBox" aria-live="polite"></div>
     <div class="form-actions">
       <button class="btn" type="button" id="resetBtn">Rétablir les valeurs de départ</button>
       <span class="count" id="saveState" aria-live="polite"></span>
@@ -371,7 +453,8 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
 <div class="view" data-view="res" id="resultats" hidden>
 <section id="simulation" aria-label="Simulation">
   <div class="wrap sim">
-    <div>
+    <div class="adj">
+      <h2 class="adj-h" id="adjust">Ajuster le projet</h2>
       <div class="recap" id="recap"></div>
       <form id="formRes" onsubmit="return false" novalidate></form>
     </div>
@@ -379,6 +462,7 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
       <h2 id="h-res">Vos économies chaque année</h2>
       <p class="hero" id="hero" aria-live="polite"></p>
       <p class="hero2" id="hero2"></p>
+      <p class="adj-link m-only"><a href="#adjust">Ajuster le projet</a> : prix des devis, prime, puissance des panneaux.</p>
       <div class="energy" id="energy"></div>
       <div class="legend" id="energyLegend"></div>
 
@@ -396,13 +480,22 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
         </table>
       </details>
 
+      <h3 class="block-h">Prochaines étapes</h3>
+      <ol class="steps" id="steps"></ol>
+
       <h3 class="block-h">Les trois projets comparés</h3>
       <div style="overflow-x:auto"><table class="ledger scen-t" id="scenTable">
         <thead><tr><th>Projet</th><th class="num">Économie par an</th><th class="hide-m"><span class="sr">Barre</span></th><th class="num">Reste à charge</th><th class="num">Rentabilisé en</th></tr></thead>
         <tbody></tbody>
       </table></div>
-      <p class="muted" style="font-size:14px;margin-top:8px">Cliquez sur un projet pour l'afficher partout dans la page.</p>
+      <p class="muted noprint" style="font-size:14px;margin-top:8px">Cliquez sur un projet pour l'afficher partout dans la page.</p>
       <p class="more-links">Plus bas : <a href="#aides">les aides et les coûts</a>, <a href="#mois">le détail mois par mois</a> et <a href="#sur20">le gain sur 20 ans</a>. Votre situation se modifie dans « Données d'entrée ».</p>
+      <div class="share">
+        <button class="btn" type="button" id="printBtn">Imprimer ou enregistrer en PDF</button>
+        <button class="btn" type="button" id="linkBtn" hidden>Copier le lien de cette simulation</button>
+        <p class="share-note" id="shareNote" hidden>Le lien contient vos valeurs (revenu, code postal, consommations) : ne le transmettez qu'aux personnes de votre choix.</p>
+        <input class="share-url" id="shareUrl" type="text" readonly hidden aria-label="Lien de la simulation, à copier">
+      </div>
     </div>
   </div>
 </section>
@@ -429,7 +522,7 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
   <div class="wrap">
     <header><h2 id="h-mois">Mois par mois</h2>
       <p class="lead just" id="moisLead"></p></header>
-    <div class="chart-head"><div class="legend" id="moisLegend"></div></div>
+    <div class="chart-head"><div class="legend" id="moisLegend"></div><div class="radios sm" role="radiogroup" aria-label="Affichage du graphique" id="moisMode"></div></div>
     <div class="chart" id="moisChart"></div>
     <details class="more">
       <summary>Les chiffres de chaque mois</summary>
@@ -454,7 +547,7 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
 
 </div>
 
-<div role="tabpanel" id="p-reg" aria-labelledby="tab-reg" hidden>
+<div class="panel" id="p-reg" aria-label="Règles" hidden>
 <section class="block" id="regles" aria-labelledby="h-reg">
   <div class="wrap">
     <header><h2 id="h-reg">Règles à connaître</h2>
@@ -466,11 +559,11 @@ footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
 
 </div>
 
-<div role="tabpanel" id="p-met" aria-labelledby="tab-met" hidden>
+<div class="panel" id="p-met" aria-label="Méthode et sources" hidden>
 <section class="block" id="methode" aria-labelledby="h-met">
   <div class="wrap">
     <header><h2 id="h-met">Méthode et sources</h2>
-      <p class="lead just">Comment chaque chiffre est obtenu. Les étiquettes S1, S2… renvoient aux sources ; « estimation » signale une hypothèse de calcul à remplacer par vos devis quand vous les aurez.</p></header>
+      <p class="lead just">Comment chaque chiffre est obtenu. Les petits numéros renvoient aux sources ; « estimation » signale une hypothèse de calcul à remplacer par vos devis quand vous les aurez.</p></header>
     <dl class="method" id="method"></dl>
     <h3 class="block-h" style="margin-top:34px">Sources</h3>
     <ol class="sources" id="srcList"></ol>
@@ -497,7 +590,8 @@ const eur2 = v => eur2f.format(v);
 const kwh = v => n0.format(Math.round(v)) + "\u00a0kWh";
 const pct = v => n0.format(Math.round(v * 100)) + "\u00a0%";
 const signed = v => { const r = Math.round(v); return r === 0 ? eur0.format(0) : (r > 0 ? "+\u00a0" : "−\u00a0") + eur0.format(Math.abs(r)); };
-const fmtIn = v => (v === "" || v === null || v === undefined) ? "" : String(v).replace(".", ",");
+const nIn = new Intl.NumberFormat("fr-FR",{maximumFractionDigits:6});
+const fmtIn = v => (v === "" || v === null || v === undefined) ? "" : nIn.format(v);
 function parseNum(s){
   const t = String(s).trim().replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
   if (t === "") return "";
@@ -567,13 +661,24 @@ const SOURCES = [
 ];
 const SRC = {}; SOURCES.forEach((s, i) => { SRC[s[0]] = i + 1; });
 function T(str){
-  str = String(str).replace(/(\d) (\d{3})(?!\d)/g, "$1\u202f$2").replace(/(\d) (kWh|kWc|kVA|kW|€|%|ans|mois|m²|c€)/g, "$1\u00a0$2");
+  str = String(str).replace(/(\d) (\d{3})(?!\d)/g, "$1\u202f$2").replace(/(\d) (kWh|kWc|kVA|kW|€|%|ans|mois|m²|c€)/g, "$1\u00a0$2").replace(/ \{(?!E\})/g, "\u202f{");
   return str.replace(/\{([a-z0-9_]+|E)\}/g, (m, k) => {
     if (k === "E") return `<span class="est" title="Hypothèse de calcul, à remplacer par vos devis">estimation</span>`;
     const n = SRC[k];
-    return n ? `<a class="ref" href="#src-${n}" title="Source S${n}">S${n}</a>` : m;
-  });
+    return n ? `<a class="ref" href="#src-${n}" aria-label="Source ${n}" title="${esc("Source " + n + " : " + SOURCES[n - 1][1])}">${n}</a>` : m;
+  }).replace(/<\/a><a class="ref"/g, '</a><span class="ref-sep">,</span><a class="ref"');
 }
+
+/* ---------- Pictogrammes ---------- */
+const ICON = {
+  flame:'<path d="M8.3 1.2c.5 2.7 4.4 4.3 4.4 8.5A4.7 4.7 0 0 1 3.3 9.8c0-2 1-3.3 2-4.2.1 1.4.7 2.4 1.7 2.8-.3-2.7.2-5.1 1.3-7.2z"/>',
+  bolt:'<path d="M9.6 1 3 9.3h4.3L6.4 15l6.7-8.7H8.8L9.6 1z"/>',
+  log:'<rect x="1" y="4.6" width="13.4" height="6.8" rx="3.4"/><circle cx="11" cy="8" r="1.9" fill="none" stroke="var(--paper)" stroke-width="1.2"/>',
+  sun:'<circle cx="8" cy="8" r="3.1"/><path d="M8 .9v2M8 13.1v2M.9 8h2M13.1 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>',
+  drop:'<path d="M8 1.2S3.4 6.7 3.4 10.1a4.6 4.6 0 0 0 9.2 0C12.6 6.7 8 1.2 8 1.2z"/>'
+};
+const ic = (k, color) => `<svg class="ic" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"${color ? ` style="color:${color}"` : ""}>${ICON[k]}</svg>`;
+const FUEL_IC = {gaz:"flame", propane:"flame", fioul:"flame", elec:"bolt", bois:"log"};
 
 /* ---------- Constantes ---------- */
 const norm = a => { const s = a.reduce((x, y) => x + y, 0); return a.map(v => v / s); };
@@ -659,6 +764,10 @@ const H0 = {
   ptz:true, ptz_mois:180
 };
 const LS = "pac-solaire-site-v1";
+const EX_KEYS = ["persons","rfr","cp","surface","conso_gaz","conso_propane","conso_fioul","bois_steres","bois_tonnes","conso_elec","elec_chauff","devis_pac"];
+const OK = new Set();
+try { const s = localStorage.getItem(LS + "-ok"); if (s) JSON.parse(s).forEach(k => OK.add(k)); } catch(e) {}
+const saveOK = () => { try { localStorage.setItem(LS + "-ok", JSON.stringify([...OK])); } catch(e) {} };
 let H = Object.assign({}, H0);
 try { const s = localStorage.getItem(LS); if (s) { const o = JSON.parse(s); Object.keys(H0).forEach(k => { if (k in o) H[k] = o[k]; }); } } catch(e) {}
 function save(){ try { localStorage.setItem(LS, JSON.stringify(H)); $("#saveState").textContent = "Vos saisies sont enregistrées dans ce navigateur."; } catch(e) {} }
@@ -763,7 +872,7 @@ function simulate(H, o){
     const P = Pyear * SH.pv[m];
     let A = (P > 0 && Le > 0) ? P * Le / (Le + k * P) : 0;
     A = Math.min(A, P, L);
-    M.push({L, P, A, G:L - A, S:P - A});
+    M.push({L, P, A, G:L - A, S:P - A, h, e, o:b + v + c + d});
     Ly += L; Ay += A; Py += P; Gy += L - A; Sy += P - A;
   }
 
@@ -875,7 +984,7 @@ const GROUPS = [
       warn:(H,R) => H.surface < 90 && R.hasPAC && R.ceeOK && H.cee === "" ? "Le barème de la prime vaut pour 90 m² et plus : en dessous, l'offre sera sans doute plus faible." : ""}
   ]},
   {id:"g-ch", view:"data", col:1, title:"Votre chauffage aujourd'hui", fields:[
-    {k:"energie", type:"radio", label:"Chauffage principal", opts:[["gaz","Gaz naturel"],["propane","Propane"],["fioul","Fioul"],["elec","Radiateurs électriques"],["bois","Poêle à bois"]],
+    {k:"energie", type:"radio", icons:FUEL_IC, label:"Chauffage principal", opts:[["gaz","Gaz naturel"],["propane","Propane"],["fioul","Fioul"],["elec","Radiateurs électriques"],["bois","Poêle à bois"]],
       warn:H => H.energie === "elec" || H.energie === "bois" ? `Une PAC air-eau chauffe de l'eau : sans radiateurs à eau, comptez leur pose dans le prix du devis. La prime Coup de pouce ne finance pas le remplacement ${H.energie === "bois" ? "d'un poêle" : "de radiateurs électriques"}.` : ""},
     {k:"bois_app", type:"check", label:"Poêle ou insert à bois en complément", show:H => H.energie !== "bois",
       help:"Cochez si un appareil au bois chauffe aussi le logement : il s'ajoute à chacun des chauffages ci-dessus."},
@@ -920,7 +1029,7 @@ const GROUPS = [
       help:"Froid produit pour 1 kWh d'électricité. Un split de classe A++ a un SEER d'au moins 6,1 {clim_classes} ; un climatiseur mobile mesuré en laboratoire a produit 2 463 W de froid pour 1 105 W consommés {clim_qc}. Laissez vide pour la valeur selon le type.",
       out:(H,R) => H.clim_eff === "" ? `Valeur utilisée : ${n1.format(R.climEff)}.` : ""},
   ]},
-  {id:"g-conso", view:"data", col:2, title:"Vos consommations et vos prix", intro:"Reprenez le total des 12 derniers mois de vos factures.", fields:[
+  {id:"g-conso", view:"data", col:2, title:"Vos consommations et vos prix", advTitle:"Prix, abonnements et entretien", intro:"Reprenez le total des 12 derniers mois de vos factures.", fields:[
     {k:"conso_gaz", type:"num", label:"Consommation de gaz", unit:"kWh/an", min:0, show:H => H.energie === "gaz",
       help:"Valeur de départ : le profil chauffé au gaz de la CRE, environ 11 370 kWh {cre_gaz}. Remplacez-la par la vôtre.", out:splitOut, warn:splitWarn},
     {k:"conso_propane", type:"num", label:"Consommation de propane", unit:"kWh/an", min:0, show:H => H.energie === "propane",
@@ -929,37 +1038,37 @@ const GROUPS = [
       help:"Un litre de fioul fait environ 10 kWh.", out:splitOut, warn:splitWarn},
     {k:"bois_steres", type:"num", label:"Bois brûlé par an", unit:"stères", min:0, max:100, show:H => hasWoodH(H) && !isGran(H),
       help:"Un stère est compté pour 1 700 kWh, entre 1 500 kWh {stere_ademe} et 1 800 kWh pour un feuillu dur sec {stere_kwh}.", out:(H,R) => `Chaleur fournie par le bois : ${kwh(R.woodU)} par an, avec un rendement de ${pct(C.etaBois[H.bois_appareil])}.`},
-    {k:"bois_prix_stere", type:"num", label:"Prix du stère", unit:"€", min:0, max:1000, show:H => hasWoodH(H) && !isGran(H),
+    {k:"bois_prix_stere", adv:true, type:"num", label:"Prix du stère", unit:"€", min:0, max:1000, show:H => hasWoodH(H) && !isGran(H),
       help:"Environ 98 € TTC en bûches de 33 à 40 cm, hors livraison, en moyenne au 2e trimestre 2026 {stere}. Inscrivez 0 si vous coupez votre bois."},
     {k:"bois_tonnes", type:"num", label:"Granulés brûlés par an", unit:"tonnes", min:0, max:30, show:H => hasWoodH(H) && isGran(H),
       help:"Un sac fait 15 kg : 67 sacs font une tonne, soit environ 4 600 kWh {granules}.", out:(H,R) => `Chaleur fournie par le bois : ${kwh(R.woodU)} par an, avec un rendement de ${pct(C.etaBois[H.bois_appareil])}.`},
-    {k:"bois_prix_t", type:"num", label:"Prix de la tonne de granulés", unit:"€", min:0, max:3000, show:H => hasWoodH(H) && isGran(H),
+    {k:"bois_prix_t", adv:true, type:"num", label:"Prix de la tonne de granulés", unit:"€", min:0, max:3000, show:H => hasWoodH(H) && isGran(H),
       help:"397 € la tonne livrée en vrac et 406 € en sacs, en moyenne au 3e trimestre 2026 {granules}."},
-    {k:"prix_gaz", type:"num", label:"Prix du kWh de gaz", unit:"€/kWh", min:0, max:2, show:H => H.energie === "gaz",
+    {k:"prix_gaz", adv:true, type:"num", label:"Prix du kWh de gaz", unit:"€/kWh", min:0, max:2, show:H => H.energie === "gaz",
       help:"Prix repère de la CRE pour le chauffage en janvier 2027 : 0,17708 € TTC {cre_gaz}."},
-    {k:"abo_gaz_m", type:"num", label:"Abonnement gaz", unit:"€/mois", min:0, max:500, show:H => H.energie === "gaz",
+    {k:"abo_gaz_m", adv:true, type:"num", label:"Abonnement gaz", unit:"€/mois", min:0, max:500, show:H => H.energie === "gaz",
       help:"La part fixe seulement, sans les kWh. Prix repère de la CRE : 30,07 € par mois {cre_gaz}."},
-    {k:"prix_propane", type:"num", label:"Prix du kWh de propane", unit:"€/kWh", min:0, max:2, show:H => H.energie === "propane",
+    {k:"prix_propane", adv:true, type:"num", label:"Prix du kWh de propane", unit:"€/kWh", min:0, max:2, show:H => H.energie === "propane",
       help:"Environ 0,153 € : 2 114 € la tonne en moyenne en 2026 {propane}."},
-    {k:"abo_propane", type:"num", label:"Location de la citerne et frais fixes", unit:"€/an", min:0, show:H => H.energie === "propane"},
-    {k:"prix_fioul", type:"num", label:"Prix du fioul", unit:"€/litre", min:0, max:5, show:H => H.energie === "fioul",
+    {k:"abo_propane", adv:true, type:"num", label:"Location de la citerne et frais fixes", unit:"€/an", min:0, show:H => H.energie === "propane"},
+    {k:"prix_fioul", adv:true, type:"num", label:"Prix du fioul", unit:"€/litre", min:0, max:5, show:H => H.energie === "fioul",
       help:"Prix moyen relevé le 4 décembre 2026 : 1,539 € le litre {fioul}."},
     {k:"conso_elec", type:"num", label:"Consommation d'électricité", unit:"kWh/an", min:0,
       help:H => H.energie === "elec" ? "Le total de la facture, chauffage compris." : "Le total de la facture, sans la recharge d'une voiture que vous n'avez pas encore.",
       warn:(H,R) => R.elecShort ? "Ce total est plus faible que le chauffage et l'eau chaude électriques : vérifiez les deux chiffres." : ""},
     {k:"elec_chauff", type:"num", label:"dont chauffage", unit:"kWh/an", min:0, show:H => H.energie === "elec",
       help:"La part des radiateurs dans ce total."},
-    {k:"prix_elec", type:"num", label:"Prix du kWh d'électricité", unit:"€/kWh", min:0, max:2,
+    {k:"prix_elec", adv:true, type:"num", label:"Prix du kWh d'électricité", unit:"€/kWh", min:0, max:2,
       help:"Tarif Bleu, option Base : 0,2001 € TTC jusqu'à 6 kVA, 0,1985 € de 9 à 15 kVA {trve}."},
-    {k:"kva_avant", type:"select", num:true, label:"Puissance du compteur", opts:KVA, help:"Inscrite sur votre facture d'électricité, en kVA."},
-    {k:"abo_elec_m", type:"num", auto:true, label:"Abonnement électricité", unit:"€/mois", min:0, max:200, placeholder:H => "≈ " + fmtIn(Math.round(C.abo[H.kva_avant] / 12 * 100) / 100),
+    {k:"kva_avant", adv:true, type:"select", num:true, label:"Puissance du compteur", opts:KVA, help:"Inscrite sur votre facture d'électricité, en kVA."},
+    {k:"abo_elec_m", adv:true, type:"num", auto:true, label:"Abonnement électricité", unit:"€/mois", min:0, max:200, placeholder:H => "≈ " + fmtIn(Math.round(C.abo[H.kva_avant] / 12 * 100) / 100),
       help:H => `La part fixe seulement, sans les kWh. Laissez vide pour le Tarif Bleu en ${H.kva_avant} kVA {trve}, ou reprenez le montant de votre facture si votre offre est différente.`,
       out:(H,R) => R.aboAuto ? `Tarif Bleu en ${H.kva_avant} kVA : ${eur2(R.aboB / 12)} par mois, soit ${eur2(R.aboB)} par an.` : `Soit ${eur2(R.aboB)} par an.`},
     {k:"ve_kwh", type:"num", label:"Recharge d'une voiture électrique à la maison", unit:"kWh/an", min:0,
       help:"Comptée avec et sans travaux. Exemple : 5 000 km par an à 15,8 kWh aux 100 km, pertes de recharge comprises, font environ 870 kWh."},
-    {k:"ent_chaud", type:"num", label:"Entretien de la chaudière", unit:"€/an", min:0, show:isBoiler,
+    {k:"ent_chaud", adv:true, type:"num", label:"Entretien de la chaudière", unit:"€/an", min:0, show:isBoiler,
       help:"Obligatoire chaque année {entretien}. Valeur de départ : {E}."},
-    {k:"ent_poele", type:"num", label:"Ramonage et entretien du poêle", unit:"€/an", min:0, show:hasWoodH,
+    {k:"ent_poele", adv:true, type:"num", label:"Ramonage et entretien du poêle", unit:"€/an", min:0, show:hasWoodH,
       help:"Ramonage par un professionnel au moins une fois par an {ademe_bois}, deux fois selon le règlement sanitaire de votre département {rsd}. Valeur de départ : {E}."},
   ]},
   {id:"g-toit", view:"data", col:2, title:"Votre toit et votre présence", intro:"Pour estimer ce que produiraient des panneaux et la part de cette électricité que vous consommeriez.", fields:[
@@ -973,10 +1082,10 @@ const GROUPS = [
       help:"L'électricité solaire se consomme quand on est là pendant que le soleil brille."},
     {k:"pilotage", type:"check", label:"Je programme des appareils aux heures de soleil", help:"Lave-linge, ballon d'eau chaude, recharge de la voiture."},
   ]},
-  {id:"g-pac", view:"res", scen:"pac", title:"La pompe à chaleur", fields:[
+  {id:"g-pac", view:"res", scen:"pac", title:"La pompe à chaleur", advTitle:"Rendement, autres aides et entretien", fields:[
     {k:"devis_pac", type:"num", label:"Prix du devis", unit:"€ TTC", min:0,
       help:"Pose comprise, TVA à 5,5 %. Valeur de départ : 12 250 €, milieu d'une fourchette de 10 500 à 14 000 € {prix_pac}."},
-    {k:"scop", type:"num", auto:true, label:"Rendement annuel de la PAC (SCOP)", unit:"", min:1, max:6, placeholder:H => "≈ " + fmtIn(C.scop[H.emetteurs]),
+    {k:"scop", adv:true, type:"num", auto:true, label:"Rendement annuel de la PAC (SCOP)", unit:"", min:1, max:6, placeholder:H => "≈ " + fmtIn(C.scop[H.emetteurs]),
       help:"Chaleur produite pour 1 kWh d'électricité, sur toute l'année. Les PAC air-eau suivies par l'ADEME font 2,8 en moyenne, et environ 0,6 de plus sur plancher chauffant {scop}. Laissez vide pour la valeur selon vos émetteurs.",
       out:(H,R) => H.scop === "" ? `Valeur utilisée : ${n1.format(R.scop)}.` : ""},
     {k:"ecs_after", type:"select", wide:true, label:"Eau chaude après travaux", show:H => H.ecs_src !== "autre",
@@ -990,9 +1099,9 @@ const GROUPS = [
       out:(H,R) => H.kva_apres === H.kva_avant ? `Abonnement inchangé : ${eur2(R.aboPac)} par an.` : R.aboAuto ? `Abonnement : ${eur2(R.aboPac)} par an au Tarif Bleu.` : `Abonnement estimé : ${eur2(R.aboPac)} par an, soit le vôtre plus l'écart du Tarif Bleu entre ${H.kva_avant} et ${H.kva_apres} kVA {E}.`},
     {k:"cee", type:"num", auto:true, label:"Prime Coup de pouce proposée", unit:"€", min:0, placeholder:(H,R) => "≈ " + n0.format(R.ceeCalc),
       help:"Laissez vide pour le barème du 11 décembre 2026 {cee_bareme}, ou inscrivez le montant de l'offre que vous avez reçue."},
-    {k:"aide_locale", type:"num", label:"Autre aide (région, commune…)", unit:"€", min:0,
+    {k:"aide_locale", adv:true, type:"num", label:"Autre aide (région, commune…)", unit:"€", min:0,
       help:"Par exemple la prime « sortie du gaz », versée seulement dans 109 territoires {terr}."},
-    {k:"ent_pac", type:"num", label:"Entretien de la PAC", unit:"€/an", min:0,
+    {k:"ent_pac", adv:true, type:"num", label:"Entretien de la PAC", unit:"€/an", min:0,
       help:"Visite obligatoire au moins tous les deux ans {entretien} ; un contrat annuel coûte environ 244 € {entretien_pac}. Valeur de départ : {E}."}
   ]},
   {id:"g-pv", view:"res", scen:"pv", title:"Les panneaux solaires", fields:[
@@ -1018,17 +1127,19 @@ function optsHTML(fd){
   return val(fd.opts, H).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
 }
 function fieldHTML(fd){
-  const id = "i-" + fd.k, wide = fd.wide || fd.type === "radio";
-  const desc = `aria-describedby="h-${fd.k} o-${fd.k} w-${fd.k}"`;
+  const id = "i-" + fd.k, wide = fd.wide || fd.type === "radio", ex = EX_KEYS.includes(fd.k);
+  const desc = `aria-describedby="h-${fd.k} o-${fd.k} w-${fd.k}${ex ? ` xr-${fd.k}` : ""}"`;
   let ctl;
   if (fd.type === "select") ctl = `<select id="${id}" data-k="${fd.k}" ${desc}>${optsHTML(fd)}</select>`;
   else if (fd.type === "check") ctl = `<input type="checkbox" id="${id}" data-k="${fd.k}" ${desc}>`;
   else if (fd.type === "radio") ctl = `<div class="radios" role="radiogroup" aria-labelledby="l-${fd.k}">` +
-    fd.opts.map(([v, l]) => `<input type="radio" name="r-${fd.k}" id="${id}-${v}" value="${v}" data-k="${fd.k}"><label for="${id}-${v}">${esc(l)}</label>`).join("") + `</div>`;
+    fd.opts.map(([v, l]) => `<input type="radio" name="r-${fd.k}" id="${id}-${v}" value="${v}" data-k="${fd.k}"><label for="${id}-${v}">${fd.icons && fd.icons[v] ? ic(fd.icons[v]) : ""}${esc(l)}</label>`).join("") + `</div>`;
   else if (fd.type === "text") ctl = `<input type="text" class="cp" id="${id}" data-k="${fd.k}" inputmode="numeric" maxlength="5" autocomplete="postal-code" enterkeyhint="next" ${desc}>`;
   else ctl = `<input type="text" id="${id}" data-k="${fd.k}" inputmode="decimal" autocomplete="off" enterkeyhint="next" ${desc}><span class="unit" aria-hidden="true">${esc(fd.unit || "")}</span>`;
   const lab = fd.type === "radio" ? `<span class="lab" id="l-${fd.k}"></span>` : `<label for="${id}" id="l-${fd.k}"></label>`;
-  return `<div class="f${wide ? " wide" : ""}" id="f-${fd.k}">${lab}<div class="ctl">${ctl}</div><p class="help" id="h-${fd.k}"></p><p class="out" id="o-${fd.k}"></p><p class="warn" id="w-${fd.k}"></p></div>`;
+  const tag = ex ? `<span class="ex" id="xt-${fd.k}" hidden>exemple</span>` : "";
+  const exrow = ex ? `<p class="exrow" id="xr-${fd.k}" hidden>Valeur d'exemple : remplacez-la par la vôtre, ou <button type="button" class="exkeep" data-k="${fd.k}">gardez-la</button>.</p>` : "";
+  return `<div class="f${wide ? " wide" : ""}" id="f-${fd.k}"><div class="lw">${lab}${tag}</div><div class="ctl">${ctl}</div>${exrow}<p class="help" id="h-${fd.k}"></p><p class="out" id="o-${fd.k}"></p><p class="warn" id="w-${fd.k}"></p></div>`;
 }
 function buildForm(){
   $("#formData").innerHTML = `<div class="fcol">${groupsHTML("data", 1)}</div><div class="fcol">${groupsHTML("data", 2)}</div>`;
@@ -1039,7 +1150,9 @@ function groupsHTML(v, col){
   GROUPS.filter(g => g.view === v && (!col || g.col === col)).forEach(g => {
     html += `<fieldset class="g" id="${g.id}"${g.scen ? ` data-scen="${g.scen}"` : ""}><legend>${g.title}</legend>`;
     if (g.intro) html += `<p class="gi">${T(g.intro)}</p>`;
-    g.fields.forEach(fd => { html += fieldHTML(fd); });
+    g.fields.filter(fd => !fd.adv).forEach(fd => { html += fieldHTML(fd); });
+    const adv = g.fields.filter(fd => fd.adv);
+    if (adv.length) html += `<details class="adv" id="adv-${g.id}"><summary><span>${g.advTitle}</span><span class="adv-n" id="advn-${g.id}"></span></summary>${adv.map(fieldHTML).join("")}</details>`;
     html += `</fieldset>`;
   });
   return html;
@@ -1062,22 +1175,69 @@ function normalize(){
   const want = val(FD.ecs_src.opts, H).map(o => o[0]).join("|");
   if (el && el.dataset.opts !== want){ el.innerHTML = optsHTML(FD.ecs_src); el.dataset.opts = want; el.value = H.ecs_src; }
 }
+const same = (x, y) => x === y || (x !== "" && y !== "" && Number(x) === Number(y) && typeof x !== "boolean");
+const OPENH = new Set();
+function splitHelp(s){
+  const m = /\.\s+(?=[A-ZÀ-ÖØ-Þ«])/.exec(s);
+  if (!m) return [s, ""];
+  const b = s.slice(m.index + m[0].length);
+  return b.length < 45 ? [s, ""] : [s.slice(0, m.index + 1), b];
+}
+function helpHTML(fd){
+  if (!fd.help) return "";
+  const [a, b] = splitHelp(val(fd.help, H));
+  if (!b) return T(a);
+  const open = OPENH.has(fd.k);
+  return `${T(a)} <span class="hrest"${open ? "" : " hidden"}>${T(b)} </span><button type="button" class="hmore" data-h="${fd.k}" aria-expanded="${open}">${open ? "Moins" : "En savoir plus"}</button>`;
+}
+function fieldVisible(fd, R){
+  if (fd.show && !fd.show(H)) return false;
+  const g = fd.group;
+  return !g.scen || (g.scen === "pac" ? R.hasPAC : R.hasPV);
+}
+function exList(R){ return EX_KEYS.filter(k => FD[k] && fieldVisible(FD[k], R) && !OK.has(k) && same(H[k], H0[k])); }
+function markOK(k){ if (EX_KEYS.includes(k) && !OK.has(k)){ OK.add(k); saveOK(); } }
+function renderEx(R){
+  const list = exList(R);
+  EX_KEYS.forEach(k => {
+    if (!FD[k]) return;
+    const on = list.includes(k);
+    $("#xt-" + k).hidden = !on; $("#xr-" + k).hidden = !on;
+    const el = $("#i-" + k); if (el) el.classList.toggle("is-ex", on);
+  });
+  const box = $("#exBox");
+  if (!list.length){ box.className = "exbox done"; box.innerHTML = "Les valeurs principales sont les vôtres. Pensez à vérifier aussi les prix, dans « Prix, abonnements et entretien »."; return list; }
+  box.className = "exbox";
+  const lab = k => esc(val(FD[k].label, H));
+  box.innerHTML = `<b>${list.length === 1 ? "Une valeur d'exemple reste" : list.length + " valeurs d'exemple restent"} à remplacer :</b> ` +
+    list.map(k => `<button type="button" class="exgo" data-k="${k}">${lab(k)}</button>`).join(", ") + ". Les résultats en dépendent beaucoup.";
+  return list;
+}
 function updateFields(R){
   FIELDS.forEach(fd => {
     const row = $("#f-" + fd.k);
     const show = fd.show ? !!fd.show(H) : true;
     row.hidden = !show;
     $("#l-" + fd.k).textContent = val(fd.label, H);
-    $("#h-" + fd.k).innerHTML = fd.help ? T(val(fd.help, H)) : "";
+    $("#h-" + fd.k).innerHTML = helpHTML(fd);
     $("#o-" + fd.k).innerHTML = fd.out ? T(fd.out(H, R)) : "";
     $("#w-" + fd.k).textContent = INVALID[fd.k] || (fd.warn ? fd.warn(H, R) : "");
     if (fd.placeholder) $("#i-" + fd.k).placeholder = fd.placeholder(H, R);
   });
   $$("fieldset.g[data-scen]").forEach(fs => { fs.hidden = !(fs.dataset.scen === "pac" ? R.hasPAC : R.hasPV); });
+  GROUPS.forEach(g => {
+    const det = $("#adv-" + g.id); if (!det) return;
+    const vis = g.fields.filter(f => f.adv && !$("#f-" + f.k).hidden);
+    det.hidden = !vis.length;
+    const mod = vis.filter(f => !same(H[f.k], H0[f.k])).length;
+    $("#advn-" + g.id).textContent = mod ? ` (${mod} modifié${mod > 1 ? "s" : ""})` : "";
+  });
+  renderEx(R);
 }
 function onInput(e){
   const el = e.target, k = el.dataset && el.dataset.k;
   if (!k) return;
+  armDelta(k);
   const fd = FD[k];
   if (fd.type === "check") H[k] = el.checked;
   else if (fd.type === "radio") H[k] = el.value;
@@ -1093,6 +1253,7 @@ function onInput(e){
       el.setAttribute("aria-invalid", "true"); update(); return;
     } else { H[k] = fd.type === "int" ? Math.round(r) : r; delete INVALID[k]; el.removeAttribute("aria-invalid"); }
   }
+  markOK(k);
   normalize(); update(); save();
 }
 
@@ -1126,13 +1287,29 @@ function scenPhrase(R){
   const kw = n1.format(R.kwc) + "\u00a0kWc";
   return R.sc === "both" ? `une pompe à chaleur et ${kw} de panneaux` : R.sc === "pac" ? "une pompe à chaleur" : `${kw} de panneaux solaires`;
 }
+let dBase = null, dTimer = null;
+function armDelta(k){
+  if (!lastR) return;
+  if (!dBase || dBase.k !== k) dBase = {k, s:lastR.savings, r:lastR.rac, sc:lastR.sc};
+  clearTimeout(dTimer);
+  dTimer = setTimeout(() => { dBase = null; if (lastR) renderBar(lastR, breakeven(lastR, H.hausse)); }, 4000);
+}
+function deltaHTML(d, goodIfUp){
+  if (d === null || Math.abs(d) < 1) return ["", ""];
+  const cls = (d > 0) === goodIfUp ? "good" : "bad";
+  return [`<i class="delta ${cls}">${signed(d)}</i>`, `<span class="dlab ${cls}">${signed(d)}</span>`];
+}
 function renderBar(R, pb){
   renderBarState();
+  $("#kProj").textContent = "Projet choisi : " + SCEN[R.sc];
+  const dd = dBase && dBase.sc === R.sc ? dBase : null;
+  const [dS, lS] = deltaHTML(dd ? R.savings - dd.s : null, true), [dR, lR] = deltaHTML(dd ? R.rac - dd.r : null, false);
   const ks = $("#kSave");
   ks.classList.toggle("neg", R.savings < 0);
-  ks.innerHTML = R.savings >= 0 ? `<b>${eur(R.savings)}</b><span>économisés par an</span>` : `<b>${eur(-R.savings)}</b><span>de plus par an</span>`;
-  $("#kRac").innerHTML = `<b>${eur(R.rac)}</b><span>à payer après aides</span>`;
-  $("#kPay").innerHTML = `<b>${pb === 0 ? "aussitôt" : payText(pb)}</b><span>pour rentabiliser</span>`;
+  ks.classList.toggle("has-delta", !!dS); $("#kRac").classList.toggle("has-delta", !!dR);
+  ks.innerHTML = R.savings >= 0 ? `<b>${eur(R.savings)}${dS}</b><span class="klab">économisés par an</span>${lS}` : `<b>${eur(-R.savings)}${dS}</b><span class="klab">de plus par an</span>${lS}`;
+  $("#kRac").innerHTML = `<b>${eur(R.rac)}${dR}</b><span class="klab">à payer après aides</span>${lR}`;
+  $("#kPay").innerHTML = `<b>${pb === 0 ? "aussitôt" : payText(pb)}</b><span class="klab">pour rentabiliser</span>`;
 }
 function renderHero(R){
   const s = R.savings;
@@ -1170,10 +1347,10 @@ function energySVG(rows, sel, aria){
 }
 function legendHTML(R, withSun){
   const leg = [];
-  if (R.eBcomb > 0) leg.push(`<span><i style="background:var(--c-gaz)"></i>${FUEL[R.fuel]}</span>`);
-  if (R.woodFuel > 0) leg.push(`<span><i style="background:var(--c-bois)"></i>${R.gran ? "Granulés de bois" : "Bois"}</span>`);
-  leg.push(`<span><i style="background:var(--c-grid)"></i>Électricité achetée au réseau</span>`);
-  if (withSun) leg.push(`<span><i style="background:var(--c-sun)"></i>Électricité de vos panneaux</span>`);
+  if (R.eBcomb > 0) leg.push(`<span>${ic("flame", "var(--c-gaz)")}${FUEL[R.fuel]}</span>`);
+  if (R.woodFuel > 0) leg.push(`<span>${ic("log", "var(--c-bois)")}${R.gran ? "Granulés de bois" : "Bois"}</span>`);
+  leg.push(`<span>${ic("bolt", "var(--c-grid)")}Électricité achetée au réseau</span>`);
+  if (withSun) leg.push(`<span>${ic("sun", "var(--c-sun)")}Électricité de vos panneaux</span>`);
   return leg.join("");
 }
 function renderEnergy(R){
@@ -1196,18 +1373,18 @@ function renderContrib(R){
 function renderBill(R){
   const B = R.bill.B, A = R.bill.A, f = FUEL[R.fuel];
   const rows = [];
-  if (R.boiler) rows.push([`${f}`, `${kwh(R.Ecomb)} puis ${kwh(R.gasLeft)}`, B.comb, A.comb]);
-  if (B.aboComb || A.aboComb) rows.push([R.fuel === "gaz" ? "Abonnement gaz" : "Frais fixes de la citerne", "", B.aboComb, A.aboComb]);
+  if (R.boiler) rows.push([`${f}`, `${kwh(R.Ecomb)} puis ${kwh(R.gasLeft)}`, B.comb, A.comb, "flame"]);
+  if (B.aboComb || A.aboComb) rows.push([R.fuel === "gaz" ? "Abonnement gaz" : "Frais fixes de la citerne", "", B.aboComb, A.aboComb, "flame"]);
   if (R.hasWood){
     const q = v => R.gran ? `${n1.format(v)} t` : `${n1.format(v)} stère${v > 1 ? "s" : ""}`;
     const qB = R.gran ? H.bois_tonnes : H.bois_steres, qA = R.woodLeft > 0 ? qB : 0;
-    rows.push([R.gran ? "Granulés de bois" : "Bois", `${q(qB)} puis ${q(qA)}`, B.bois, A.bois]);
+    rows.push([R.gran ? "Granulés de bois" : "Bois", `${q(qB)} puis ${q(qA)}`, B.bois, A.bois, "log"]);
   }
-  rows.push(["Électricité achetée", `${kwh(R.eBgrid)} puis ${kwh(R.Gy)}`, B.elec, A.elec]);
-  rows.push([`Abonnement électricité`, `${H.kva_avant} puis ${R.kvaA} kVA`, B.aboElec, A.aboElec]);
-  if (B.ent || A.ent) rows.push([R.hasWood ? "Entretien et ramonage" : "Entretien du chauffage", "", B.ent, A.ent]);
-  if (A.sale) rows.push(["Vente du surplus solaire", `${kwh(R.Sy)} vendus`, 0, A.sale]);
-  $("#bill tbody").innerHTML = rows.map(r => `<tr><td>${esc(r[0])}${r[1] ? `<span class="muted" style="display:block;font-size:13px">${esc(r[1])}</span>` : ""}</td><td class="num">${eur(r[2])}</td><td class="num">${r[3] < 0 ? "−\u00a0" + eur(-r[3]) : eur(r[3])}</td></tr>`).join("")
+  rows.push(["Électricité achetée", `${kwh(R.eBgrid)} puis ${kwh(R.Gy)}`, B.elec, A.elec, "bolt"]);
+  rows.push([`Abonnement électricité`, `${H.kva_avant} puis ${R.kvaA} kVA`, B.aboElec, A.aboElec, "bolt"]);
+  if (B.ent || A.ent) rows.push([R.hasWood ? "Entretien et ramonage" : "Entretien du chauffage", "", B.ent, A.ent, ""]);
+  if (A.sale) rows.push(["Vente du surplus solaire", `${kwh(R.Sy)} vendus`, 0, A.sale, "sun"]);
+  $("#bill tbody").innerHTML = rows.map(r => `<tr><td class="ri">${r[4] ? ic(r[4]) : `<span class="ic-sp"></span>`}<span>${esc(r[0])}${r[1] ? `<span class="muted" style="display:block;font-size:13px">${esc(r[1])}</span>` : ""}</span></td><td class="num">${eur(r[2])}</td><td class="num">${r[3] < 0 ? "−\u00a0" + eur(-r[3]) : eur(r[3])}</td></tr>`).join("")
     + `<tr class="total"><td>Total par an</td><td class="num">${eur(R.totB)}</td><td class="num">${eur(R.totA)}</td></tr>`;
 }
 function renderBrief(R){
@@ -1230,22 +1407,36 @@ function renderBrief(R){
   facts.push(["Soleil sur votre toit", `Environ ${n0.format(R.Pyear1 / R.kwc)} kWh par kWc et par an`]);
   $("#briefFacts").innerHTML = facts.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${d.includes("<span") ? d : esc(d)}</dd></div>`).join("");
   const B = R.bill.B, rows = [];
-  if (R.boiler) rows.push([`${FUEL[R.fuel]}, ${kwh(R.Ecomb)}`, B.comb]);
-  if (B.aboComb) rows.push([R.fuel === "gaz" ? "Abonnement gaz" : "Frais fixes de la citerne", B.aboComb]);
-  if (R.hasWood) rows.push([R.gran ? `Granulés, ${n1.format(H.bois_tonnes)} t` : `Bois, ${n1.format(H.bois_steres)} stère${H.bois_steres > 1 ? "s" : ""}`, B.bois]);
+  if (R.boiler) rows.push([`${FUEL[R.fuel]}, ${kwh(R.Ecomb)}`, B.comb, "flame"]);
+  if (B.aboComb) rows.push([R.fuel === "gaz" ? "Abonnement gaz" : "Frais fixes de la citerne", B.aboComb, "flame"]);
+  if (R.hasWood) rows.push([R.gran ? `Granulés, ${n1.format(H.bois_tonnes)} t` : `Bois, ${n1.format(H.bois_steres)} stère${H.bois_steres > 1 ? "s" : ""}`, B.bois, "log"]);
   const extra = [H.ve_kwh > 0 ? "voiture" : "", R.dryerNew > 0 ? "sèche-linge prévu" : "", R.climNew > 0 ? "climatisation prévue" : ""].filter(Boolean);
-  rows.push([`Électricité, ${kwh(R.eBgrid)}${extra.length ? ", avec " + (extra.length > 1 ? extra.slice(0, -1).join(", ") + " et " + extra[extra.length - 1] : extra[0]) : ""}`, B.elec]);
-  rows.push([`Abonnement électricité, ${H.kva_avant} kVA`, B.aboElec]);
-  if (B.ent) rows.push([R.hasWood ? "Entretien et ramonage" : "Entretien de la chaudière", B.ent]);
-  $("#briefBill tbody").innerHTML = rows.map(r => `<tr><td>${esc(r[0])}</td><td class="num">${eur(r[1])}</td></tr>`).join("") + `<tr class="total"><td>Total par an</td><td class="num">${eur(R.totB)}</td></tr>`;
+  rows.push([`Électricité, ${kwh(R.eBgrid)}${extra.length ? ", avec " + (extra.length > 1 ? extra.slice(0, -1).join(", ") + " et " + extra[extra.length - 1] : extra[0]) : ""}`, B.elec, "bolt"]);
+  rows.push([`Abonnement électricité, ${H.kva_avant} kVA`, B.aboElec, "bolt"]);
+  if (B.ent) rows.push([R.hasWood ? "Entretien et ramonage" : "Entretien de la chaudière", B.ent, ""]);
+  $("#briefBill tbody").innerHTML = rows.map(r => `<tr><td class="ri">${r[2] ? ic(r[2]) : `<span class="ic-sp"></span>`}<span>${esc(r[0])}</span></td><td class="num">${eur(r[1])}</td></tr>`).join("") + `<tr class="total"><td>Total par an</td><td class="num">${eur(R.totB)}</td></tr>`;
   $("#briefEnergy").innerHTML = energySVG([{lab:"Aujourd'hui", segs:[["gaz", R.eBcomb, FUEL[R.fuel]], ["bois", R.woodFuel, R.gran ? "Granulés" : "Bois"], ["grid", R.eBgrid, "Électricité achetée"]], bought:R.eB}], "#briefEnergy", `Énergie achetée aujourd'hui : ${kwh(R.eB)} par an.`);
   $("#briefLegend").innerHTML = legendHTML(R, false);
   $("#briefGo").textContent = `Voir les résultats : ${SCEN[H.scenario]}`;
 }
+function renderSteps(R){
+  const s = [];
+  if (R.hasPAC && R.ceeOK) s.push("Demandez l'offre de prime Coup de pouce à un fournisseur d'énergie et acceptez-la avant de signer le devis de la PAC {sp_cdp}.");
+  if (R.hasPAC) s.push("Faites établir au moins deux devis par des artisans RGE, pour une PAC inscrite sur la liste des modèles agréés par l'État {sp_pac}.");
+  if (R.hasPV) s.push("Déposez une déclaration préalable de travaux à la mairie avant de signer la commande des panneaux {sp_dp}.");
+  if (R.hasPV) s.push("Comparez la production annoncée par l'installateur avec celle que donne PVGIS pour votre adresse {pvgis}.");
+  if (R.hasPAC && R.ptzAmt > 0) s.push(`Demandez l'éco-PTZ à votre banque avec le devis signé : ${eur(R.ptzAmt)} sur ${H.ptz_mois} mois {ptz}.`);
+  if (R.hasPAC) s.push(H.kva_apres !== H.kva_avant ? `Faites vérifier par l'électricien la puissance du compteur : ${H.kva_apres} kVA prévus au lieu de ${H.kva_avant} kVA.` : "Faites vérifier par l'électricien que la puissance du compteur suffit pour la PAC.");
+  if (R.hasPAC && R.fuel === "gaz" && R.gasLeft === 0) s.push("Gardez la chaudière jusqu'à la mise en service de la PAC et de la plaque à induction, puis résiliez le gaz et demandez la suppression du compteur {compteur}.");
+  if (R.hasPV && !H.pilotage) s.push("Programmez lave-linge, ballon d'eau chaude et recharge de la voiture aux heures de soleil : c'est l'électricité consommée chez vous qui rapporte.");
+  if (R.hasPV && H.kwc > 3) s.push("Déclarez chaque année les recettes de la vente du surplus : au-delà de 3 kWc, elles sont imposables {sp_vente}.");
+  $("#steps").innerHTML = s.map(t => `<li><span>${T(t)}</span></li>`).join("");
+}
 function renderRecap(R){
   const heat = R.woodMain ? "poêle à bois" : (R.fuel === "elec" ? "radiateurs électriques" : `chaudière (${FUEL[R.fuel].toLowerCase()})`) + (R.woodComp ? " et poêle à bois" : "");
   const conso = R.boiler ? `${kwh(R.Ecomb)} de ${FUEL[R.fuel].toLowerCase()}, ` : "";
-  $("#recap").innerHTML = `<b>Vos données :</b> ${H.persons} personne${H.persons > 1 ? "s" : ""}, revenus ${CAT[R.cat][0].toLowerCase()}, ${esc(R.loc.ok ? R.loc.name : "code postal à corriger")} ; ${heat} ; ${conso}${kwh(H.conso_elec)} d'électricité ; facture actuelle de ${eur(R.totB)} par an. <button type="button" data-go="data">Modifier vos données d'entrée</button> ou <button type="button" data-go="sit">revoir votre situation</button>.`;
+  $("#recap").innerHTML = `<b>Vos données :</b> ${H.persons} personne${H.persons > 1 ? "s" : ""}, revenus ${CAT[R.cat][0].toLowerCase()}, ${esc(R.loc.ok ? R.loc.name : "code postal à corriger")} ; ${heat} ; ${conso}${kwh(H.conso_elec)} d'électricité ; facture actuelle de ${eur(R.totB)} par an.<span class="noprint"> <button type="button" data-go="data">Modifier vos données d'entrée</button> ou <button type="button" data-go="sit">revoir votre situation</button>.</span>`
+    + (function(){ const L = exList(R), n = L.length; return n ? `<span class="rex">${n === 1 ? "Une valeur est encore un exemple" : n + " valeurs sont encore des exemples"}<span class="noprint"> : <button type="button" class="exgo" data-k="${L[0]}">${n === 1 ? "la remplacer" : "les remplacer"}</button></span>.</span>` : ""; })();
 }
 function renderScen(){
   const list = ["both", "pac", "pv"].map(sc => { const r = simulate(H, {scenario:sc}); return {sc, r, pb:breakeven(r, H.hausse)}; });
@@ -1319,7 +1510,11 @@ function ceeWhyNot(R){
 /* ---------- Graphiques ---------- */
 function nice(x){ const e = Math.pow(10, Math.floor(Math.log10(x))); const f = x / e; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * e; }
 const MONTHS_S = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+let moisMode = "orig";
 function renderMois(R){
+  const usage = !R.hasPV || moisMode === "usage";
+  $("#moisMode").innerHTML = R.hasPV ? [["orig", "D'où vient l'électricité"], ["usage", "À quoi elle sert"]].map(([v, l]) => `<input type="radio" name="moismode" id="mm-${v}" value="${v}" ${moisMode === v ? "checked" : ""}><label for="mm-${v}">${l}</label>`).join("") : "";
+  $("#moisMode").hidden = !R.hasPV;
   const W = boxW("#moisChart", 320, 960), narrow = W < 640;
   const Hh = narrow ? 280 : 300, pl = narrow ? 46 : 58, pr = 12, pt = 30, pb = 34, pw = W - pl - pr, ph = Hh - pt - pb;
   const maxRaw = Math.max(1, ...R.M.map(m => Math.max(m.L, m.P)));
@@ -1334,9 +1529,14 @@ function renderMois(R){
   s += `<text x="${pl - 8}" y="${pt - 14}" text-anchor="end" class="axis-t">kWh</text>`;
   R.M.forEach((m, i) => {
     const x0 = pl + i * slot + (slot - bw) / 2;
-    const yG = y(m.G), yT = y(m.G + m.A);
-    if (m.G > 0) s += `<rect x="${x0.toFixed(1)}" y="${yG.toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - yG).toFixed(1)}" fill="var(--c-grid)" rx="2"/>`;
-    if (m.A > 0.5) s += `<rect x="${x0.toFixed(1)}" y="${yT.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, yG - yT - 2).toFixed(1)}" fill="var(--c-sun)" rx="2"/>`;
+    const segs = usage ? [[m.o, "var(--c-oth)"], [m.e, "var(--c-ecs)"], [m.h, "var(--c-heat)"]] : [[m.G, "var(--c-grid)"], [m.A, "var(--c-sun)"]];
+    let acc = 0, first = true;
+    segs.forEach(([v, col]) => {
+      if (v < 0.5) return;
+      const yb = y(acc), yt = y(acc + v);
+      s += `<rect x="${x0.toFixed(1)}" y="${yt.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, yb - yt - (first ? 0 : 2)).toFixed(1)}" fill="${col}" rx="2"/>`;
+      acc += v; first = false;
+    });
     s += `<text x="${(pl + i * slot + slot / 2).toFixed(1)}" y="${Hh - 12}" text-anchor="middle" class="axis-t">${narrow ? MONTHS_S[i] : MONTHS[i]}</text>`;
   });
   if (R.hasPV){
@@ -1347,17 +1547,24 @@ function renderMois(R){
     s += `<text x="${pts[im][0].toFixed(1)}" y="${(pts[im][1] - 12).toFixed(1)}" text-anchor="middle" class="lab-t">${narrow ? "Production" : "Production des panneaux"}</text>`;
   }
   R.M.forEach((m, i) => {
-    const t = `<b>${MONTHS_L[i]}</b>Consommation : ${kwh(m.L)}` + (R.hasPV ? `<br>dont solaire : ${kwh(m.A)}<br>Achetée au réseau : ${kwh(m.G)}<br>Production : ${kwh(m.P)}<br>Surplus vendu : ${kwh(m.S)}` : "");
+    const t = usage ? `<b>${MONTHS_L[i]}</b>Chauffage : ${kwh(m.h)}<br>Eau chaude : ${kwh(m.e)}<br>Autres usages : ${kwh(m.o)}<br>Total : ${kwh(m.L)}` + (R.hasPV ? `<br>Production des panneaux : ${kwh(m.P)}` : "") : `<b>${MONTHS_L[i]}</b>Consommation : ${kwh(m.L)}` + (R.hasPV ? `<br>dont solaire : ${kwh(m.A)}<br>Achetée au réseau : ${kwh(m.G)}<br>Production : ${kwh(m.P)}<br>Surplus vendu : ${kwh(m.S)}` : "");
     s += `<rect x="${(pl + i * slot).toFixed(1)}" y="${pt}" width="${slot.toFixed(1)}" height="${ph}" fill="transparent" data-tip="${esc(t)}"/>`;
   });
   $("#moisChart").innerHTML = s + "</svg>";
-  const leg = [`<span><i style="background:var(--c-grid)"></i>Électricité achetée au réseau</span>`];
-  if (R.hasPV) leg.push(`<span><i style="background:var(--c-sun)"></i>Électricité solaire consommée chez vous</span>`, `<span><i class="line" style="background:var(--c-sun-line)"></i>Production des panneaux</span>`);
+  const leg = usage ? [`<span><i style="background:var(--c-heat)"></i>Chauffage</span>`, `<span><i style="background:var(--c-ecs)"></i>Eau chaude</span>`, `<span><i style="background:var(--c-oth)"></i>Autres usages (appareils, cuisson, voiture)</span>`]
+    : [`<span><i style="background:var(--c-grid)"></i>Électricité achetée au réseau</span>`, `<span><i style="background:var(--c-sun)"></i>Électricité solaire consommée chez vous</span>`];
+  if (R.hasPV) leg.push(`<span><i class="line" style="background:var(--c-sun-line)"></i>Production des panneaux</span>`);
   $("#moisLegend").innerHTML = leg.join("");
   $("#moisLead").textContent = R.hasPV
     ? `Votre consommation d'électricité après travaux, et la part couverte par vos panneaux. En été, ils produisent bien plus que vous ne consommez : le surplus est vendu ${n1.format(H.rachat * 100)} c€ le kWh. En hiver, ${R.hasPAC ? "la PAC consomme surtout quand le soleil manque" : "ils produisent peu"}. Sur l'année, ils couvriraient ${pct(R.Ly > 0 ? R.Ay / R.Ly : 0)} de vos besoins.`
     : `Votre consommation d'électricité après travaux, toute achetée au réseau. La PAC consomme surtout l'hiver : de novembre à mars, ${pct(R.Ly > 0 ? [10, 11, 0, 1, 2].reduce((s, i) => s + R.M[i].L, 0) / R.Ly : 0)} de l'électricité de l'année.`;
   const k0 = v => n0.format(Math.round(v));
+  if (usage){
+    $("#moisTable").innerHTML = `<thead><tr><th>Mois <span class="muted" style="font-weight:400">(kWh)</span></th><th class="num">Chauffage</th><th class="num">Eau chaude</th><th class="num">Autres</th><th class="num">Total</th></tr></thead><tbody>`
+      + R.M.map((m, i) => `<tr><td><span class="month-full">${MONTHS_L[i]}</span><span class="month-short">${MONTHS[i]}</span></td><td class="num">${k0(m.h)}</td><td class="num">${k0(m.e)}</td><td class="num">${k0(m.o)}</td><td class="num">${k0(m.L)}</td></tr>`).join("")
+      + `<tr class="total"><td>Année</td><td class="num">${k0(R.M.reduce((t, m) => t + m.h, 0))}</td><td class="num">${k0(R.M.reduce((t, m) => t + m.e, 0))}</td><td class="num">${k0(R.M.reduce((t, m) => t + m.o, 0))}</td><td class="num">${k0(R.Ly)}</td></tr></tbody>`;
+    return;
+  }
   const head = `<thead><tr><th>Mois <span class="muted" style="font-weight:400">(kWh)</span></th><th class="num">Consommation</th>${R.hasPV ? `<th class="num">dont solaire</th><th class="num hide-m">Achetée</th><th class="num">Production</th><th class="num">Surplus vendu</th>` : ""}</tr></thead>`;
   const body = R.M.map((m, i) => `<tr><td><span class="month-full">${MONTHS_L[i]}</span><span class="month-short">${MONTHS[i]}</span></td><td class="num">${k0(m.L)}</td>${R.hasPV ? `<td class="num">${k0(m.A)}</td><td class="num hide-m">${k0(m.G)}</td><td class="num">${k0(m.P)}</td><td class="num">${k0(m.S)}</td>` : ""}</tr>`).join("")
     + `<tr class="total"><td>Année</td><td class="num">${k0(R.Ly)}</td>${R.hasPV ? `<td class="num">${k0(R.Ay)}</td><td class="num hide-m">${k0(R.Gy)}</td><td class="num">${k0(R.Py)}</td><td class="num">${k0(R.Sy)}</td>` : ""}</tr>`;
@@ -1388,6 +1595,7 @@ function renderCumul(R){
   const step = nice(Math.max(1, hi0 - lo0) / 4), lo = Math.floor(lo0 / step) * step, hi = Math.ceil(hi0 / step) * step || step;
   const x = yr => pl + yr / 20 * pw, y = v => pt + ph - (v - lo) / (hi - lo) * ph;
   let s = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Gain cumulé sur 20 ans, reste à charge déduit.">`;
+  const last = pts[pts.length - 1];
   for (let v = lo; v <= hi + 1e-6; v += step){
     s += `<line x1="${pl}" x2="${W - pr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${Math.abs(v) < 1e-6 ? "var(--ink-2)" : "var(--grid-line)"}" stroke-width="${Math.abs(v) < 1e-6 ? 1.5 : 1}"/>`;
     s += `<text x="${pl - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="axis-t">${v > 0 ? "+" : v < 0 ? "−" : ""}${n0.format(Math.abs(v))}\u00a0€</text>`;
@@ -1398,8 +1606,17 @@ function renderCumul(R){
     const right = x(pb) > W - pr - (narrow ? 90 : 230);
     s += `<text x="${(x(pb) + (right ? -6 : 6)).toFixed(1)}" y="${pt + 12}" text-anchor="${right ? "end" : "start"}" class="lab-t">${narrow ? payText(pb) : "Rentabilisé après " + payText(pb)}</text>`;
   }
-  s += `<path d="M${pts.map(p => x(p.y).toFixed(1) + "," + y(p.c).toFixed(1)).join("L")}" fill="none" stroke="var(--forest)" stroke-width="2.5" stroke-linejoin="round"/>`;
-  const last = pts[pts.length - 1];
+  const y0 = y(0), line = pts.map(p => x(p.y).toFixed(1) + "," + y(p.c).toFixed(1)).join("L");
+  const area = `M${x(0).toFixed(1)},${y0.toFixed(1)}L${line}L${x(20).toFixed(1)},${y0.toFixed(1)}Z`;
+  s += `<defs><clipPath id="cpPos"><rect x="${pl}" y="${pt}" width="${pw}" height="${Math.max(0, y0 - pt).toFixed(1)}"/></clipPath><clipPath id="cpNeg"><rect x="${pl}" y="${y0.toFixed(1)}" width="${pw}" height="${Math.max(0, pt + ph - y0).toFixed(1)}"/></clipPath></defs>`;
+  s += `<path d="${area}" fill="var(--c-gain)" fill-opacity=".16" clip-path="url(#cpPos)"/><path d="${area}" fill="var(--c-loss)" fill-opacity=".16" clip-path="url(#cpNeg)"/>`;
+  if (lo < 0){
+    const tw = 92, yr = (8 + tw) / pw * 20, i0 = Math.floor(yr), f = yr - i0;
+    const cAt = pts[Math.min(20, i0)].c * (1 - f) + pts[Math.min(20, i0 + 1)].c * f;
+    if (y(cAt) > y0 + 24) s += `<text x="${(pl + 8).toFixed(1)}" y="${(y0 + 17).toFixed(1)}" class="axis-t" style="fill:var(--c-loss);font-weight:700">À rembourser</text>`;
+  }
+  if (hi > 0 && last.c > 0) s += `<text x="${(x(20) - 8).toFixed(1)}" y="${(y0 - 8).toFixed(1)}" text-anchor="end" class="axis-t" style="fill:var(--c-gain);font-weight:700">Gain net</text>`;
+  s += `<path d="M${line}" fill="none" stroke="var(--forest)" stroke-width="2.5" stroke-linejoin="round"/>`;
   s += `<circle cx="${x(20).toFixed(1)}" cy="${y(last.c).toFixed(1)}" r="5" fill="var(--forest)" stroke="var(--paper)" stroke-width="2"/>`;
   s += `<text x="${(x(20) + 10).toFixed(1)}" y="${(y(last.c) + 5).toFixed(1)}" class="lab-t">${signed(last.c)}</text>`;
   s += `<g id="cumHover" style="display:none"><line id="cumHL" y1="${pt}" y2="${pt + ph}" stroke="var(--ink-2)"/><circle id="cumHC" r="5" fill="var(--forest)" stroke="var(--paper)" stroke-width="2"/></g>`;
@@ -1510,7 +1727,7 @@ const METHOD = [
 ];
 function renderStatic(){
   $("#method").innerHTML = METHOD.map(([t, d]) => `<dt>${esc(t)}</dt><dd class="just">${T(d)}</dd>`).join("");
-  $("#srcList").innerHTML = SOURCES.map((s, i) => `<li id="src-${i + 1}"><span class="sid">S${i + 1}</span><span>${esc(s[1])}<br><a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[2])}</a></span></li>`).join("");
+  $("#srcList").innerHTML = SOURCES.map((s, i) => `<li id="src-${i + 1}"><span class="sid">${i + 1}</span><span>${esc(s[1])}<br><a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[2])}</a></span></li>`).join("");
 }
 
 /* ---------- Mise à jour générale ---------- */
@@ -1521,7 +1738,7 @@ function update(){
   lastR = R;
   updateFields(R);
   renderBrief(R); renderRecap(R);
-  renderBar(R, pb); renderHero(R); renderEnergy(R); renderContrib(R); renderBill(R); renderScen();
+  renderBar(R, pb); renderHero(R); renderEnergy(R); renderContrib(R); renderBill(R); renderSteps(R); renderScen();
   renderAides(R); renderMois(R); renderSizes(R); renderCumul(R); renderRules(R);
 }
 
@@ -1532,7 +1749,8 @@ try { theme = localStorage.getItem("travaux-theme") || "auto"; } catch(e) {}
 function applyTheme(){
   if (theme === "auto") document.documentElement.removeAttribute("data-theme");
   else document.documentElement.setAttribute("data-theme", theme);
-  $("#themeBtn").textContent = "Thème : " + TLAB[theme];
+  const t = "Thème : " + TLAB[theme];
+  $("#themeBtn .tb-t").textContent = t; $("#themeBtn").setAttribute("aria-label", t + ". Changer de thème"); $("#themeBtn").title = t;
 }
 $("#themeBtn").addEventListener("click", () => {
   theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
@@ -1544,13 +1762,14 @@ $("#themeBtn").addEventListener("click", () => {
 let view = "data";
 const VIEW_HASH = {data:"donnees", sit:"situation", res:"simulation"};
 function renderBarState(){
-  const step = document.body.dataset.tab === "sim" && view !== "res" ? view : null;
+  const info = document.body.dataset.tab !== "sim";
+  const step = !info && view !== "res" ? view : null;
   $$(".scen button").forEach(b => {
     if (b.dataset.go) { b.setAttribute("aria-pressed", String(b.dataset.go === step)); return; }
     const on = b.dataset.scen === H.scenario;
-    b.setAttribute("aria-pressed", String(on && !step));
-    b.classList.toggle("cur", on && !!step);
-    b.title = on && step ? "Projet dont les chiffres sont affichés" : "";
+    b.setAttribute("aria-pressed", String(on && !step && !info));
+    b.classList.toggle("cur", on && (!!step || info));
+    b.title = on && (step || info) ? "Projet dont les chiffres sont affichés" : "";
   });
 }
 function setView(v){
@@ -1582,7 +1801,7 @@ const TAB_HASH = {sim:() => VIEW_HASH[view], reg:() => "regles", met:() => "meth
 const HASH_TAB = {donnees:["sim", "data"], situation:["sim", "sit"], simulation:["sim", "res"], aides:["sim", "res"], mois:["sim", "res"], sur20:["sim", "res"], regles:["reg"], methode:["met"]};
 function showTab(t, push){
   const changed = document.body.dataset.tab !== t;
-  $$('[role="tab"]').forEach(b => { const on = b.dataset.tab === t; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+  $$(".tlink").forEach(b => { if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   ["sim", "reg", "met"].forEach(k => { $("#p-" + k).hidden = k !== t; });
   document.body.dataset.tab = t;
   setBarH();
@@ -1602,8 +1821,52 @@ function route(){
   if (el) el.scrollIntoView(); else toPanelTop();
 }
 
+/* ---------- Lien de partage ---------- */
+function decodeVal(k, s){
+  const d = H0[k], fd = FD[k];
+  if (typeof d === "boolean") return s === "1";
+  if (k === "scenario") return SCEN[s] ? s : undefined;
+  if (fd && fd.type === "text") return /^\d{5}$/.test(s) ? s : undefined;
+  if (typeof d === "string" && !(fd && fd.auto)) return /^[a-z_]{1,24}$/.test(s) ? s : undefined;
+  if (fd && fd.auto && s === "") return "";
+  const v = parseNum(s);
+  if (v === "" || v === null) return undefined;
+  if (fd && ((fd.min != null && v < fd.min) || (fd.max != null && v > fd.max))) return undefined;
+  return v;
+}
+let linkPrev = null;
+function readLink(){
+  let p; try { p = new URLSearchParams(location.search); } catch(e) { return; }
+  const keys = [...p.keys()].filter(k => k in H0);
+  if (!keys.length) return;
+  linkPrev = Object.assign({}, H);
+  const next = Object.assign({}, H0);
+  keys.forEach(k => { const v = decodeVal(k, p.get(k)); if (v !== undefined) next[k] = v; });
+  H = next;
+  keys.forEach(k => OK.add(k)); saveOK();
+  try { history.replaceState(null, "", location.pathname + location.hash); } catch(e) {}
+  save();
+  $("#linkNotice").hidden = false;
+}
+function shareURL(){
+  const p = new URLSearchParams();
+  Object.keys(H0).forEach(k => { if (!same(H[k], H0[k])) p.set(k, typeof H[k] === "boolean" ? (H[k] ? "1" : "0") : String(H[k])); });
+  const q = p.toString();
+  return location.origin + location.pathname + (q ? "?" + q : "") + "#simulation";
+}
+function copyLink(){
+  const url = shareURL(), btn = $("#linkBtn"), inp = $("#shareUrl");
+  const done = ok => {
+    if (ok){ btn.textContent = "Lien copié"; inp.hidden = true; setTimeout(() => { btn.textContent = "Copier le lien de cette simulation"; }, 2500); }
+    else { inp.hidden = false; inp.value = url; inp.focus(); inp.select(); btn.textContent = "Copiez le lien ci-dessous"; }
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(() => done(true), () => done(false));
+  else done(false);
+}
+
 /* ---------- Démarrage ---------- */
 applyTheme();
+readLink();
 buildForm();
 renderStatic();
 renderChips();
@@ -1628,7 +1891,27 @@ form.addEventListener("focusout", e => {
   el.value = fmtIn(H[k]);
 });
 });
+function goField(k){
+  const fd = FD[k]; if (!fd) return;
+  if (fd.group.view !== view || document.body.dataset.tab !== "sim") goView(fd.group.view);
+  const det = $("#f-" + k).closest("details"); if (det) det.open = true;
+  const el = $("#i-" + k) || $(`#f-${k} input`);
+  $("#f-" + k).scrollIntoView({block:"center"});
+  if (el) el.focus({preventScroll:true});
+}
 document.addEventListener("click", e => {
+  const hm = e.target.closest(".hmore");
+  if (hm){
+    const k = hm.dataset.h, open = !OPENH.has(k);
+    if (open) OPENH.add(k); else OPENH.delete(k);
+    const rest = hm.parentNode.querySelector(".hrest"); if (rest) rest.hidden = !open;
+    hm.setAttribute("aria-expanded", String(open)); hm.textContent = open ? "Moins" : "En savoir plus";
+    return;
+  }
+  const kp = e.target.closest(".exkeep");
+  if (kp){ markOK(kp.dataset.k); update(); return; }
+  const eg = e.target.closest(".exgo");
+  if (eg){ goField(eg.dataset.k); return; }
   const g = e.target.closest("button[data-go]");
   if (g){ goView(g.dataset.go); return; }
   const b = e.target.closest("[data-scen]");
@@ -1640,29 +1923,35 @@ document.addEventListener("click", e => {
   const c = e.target.closest(".chip");
   if (c){ topic = c.dataset.t; renderChips(); renderRules(lastR); }
 });
+$("#moisMode").addEventListener("change", e => { if (e.target.name === "moismode"){ moisMode = e.target.value; if (lastR) renderMois(lastR); } });
 $("#growth").addEventListener("change", e => { if (e.target.name === "growth"){ H.hausse = +e.target.value; update(); save(); } });
 $("#resetBtn").addEventListener("click", () => {
   H = Object.assign({}, H0);
-  try { localStorage.removeItem(LS); } catch(e) {}
+  OK.clear(); OPENH.clear();
+  try { localStorage.removeItem(LS); localStorage.removeItem(LS + "-ok"); } catch(e) {}
   setControls(); normalize(); update();
   $("#saveState").textContent = "Valeurs de départ rétablies.";
 });
 bindTips($("#energy")); bindTips($("#moisChart")); bindTips($("#briefEnergy"));
+if (/^https?:$/.test(location.protocol)){ $("#linkBtn").hidden = false; $("#shareNote").hidden = false; }
+$("#linkBtn").addEventListener("click", copyLink);
+$("#linkUndo").addEventListener("click", () => {
+  if (linkPrev){ H = Object.assign({}, linkPrev); setControls(); normalize(); update(); save(); }
+  $("#linkNotice").hidden = true;
+});
+$("#linkClose").addEventListener("click", () => { $("#linkNotice").hidden = true; });
+$("#printBtn").addEventListener("click", () => window.print());
+let printOpened = [];
+addEventListener("beforeprint", () => {
+  printOpened = $$("details.more:not([open])"); printOpened.forEach(x => { x.open = true; });
+  $("#printMeta").textContent = `Simulation du ${new Date().toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"})}, projet « ${SCEN[H.scenario]} ».`;
+});
+addEventListener("afterprint", () => { printOpened.forEach(x => { x.open = false; }); printOpened = []; });
 let rzT = null, lastW = innerWidth;
 addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) < 8) return; lastW = innerWidth; clearTimeout(rzT); rzT = setTimeout(() => { if (lastR){ renderEnergy(lastR); renderMois(lastR); renderCumul(lastR); renderBrief(lastR); } }, 150); });
 if ("ResizeObserver" in window){ const ro = new ResizeObserver(setBarH); ro.observe($("#sticky")); ro.observe($("#bar")); }
 addEventListener("resize", setBarH); addEventListener("orientationchange", setBarH);
-const tablist = $('[role="tablist"]');
-tablist.addEventListener("click", e => { const b = e.target.closest('[role="tab"]'); if (b){ showTab(b.dataset.tab, true); toPanelTop(); } });
-tablist.addEventListener("keydown", e => {
-  const tabs = $$('[role="tab"]'), i = tabs.indexOf(document.activeElement);
-  if (i < 0) return;
-  let j = null;
-  if (e.key === "ArrowRight") j = (i + 1) % tabs.length; else if (e.key === "ArrowLeft") j = (i + tabs.length - 1) % tabs.length;
-  else if (e.key === "Home") j = 0; else if (e.key === "End") j = tabs.length - 1;
-  if (j === null) return;
-  e.preventDefault(); tabs[j].focus(); showTab(tabs[j].dataset.tab, true); toPanelTop();
-});
+$(".top-nav").addEventListener("click", e => { const b = e.target.closest(".tlink"); if (b){ showTab(b.dataset.tab, true); toPanelTop(); } });
 addEventListener("hashchange", route);
 addEventListener("popstate", route);
 route();
