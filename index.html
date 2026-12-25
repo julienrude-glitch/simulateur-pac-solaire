@@ -1,0 +1,1598 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pompe à chaleur et panneaux solaires : simulateur</title>
+<meta name="description" content="Simulateur gratuit : aides, reste à charge et économies d'énergie d'une pompe à chaleur air-eau et de panneaux solaires, selon votre foyer, votre logement et vos consommations. Barèmes à jour au 25 décembre 2026.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232F6146'/%3E%3Ccircle cx='16' cy='13' r='6' fill='%23D4950F'/%3E%3Crect x='6' y='21' width='20' height='5' rx='1.5' fill='%23F4F6F3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F6F3; --paper-2:#E8EDE8; --ink:#1D2A23; --ink-2:#4D5C53; --rule:#CBD3CA;
+  --forest:#2F6146; --forest-soft:#B5CFBE; --slate:#2D5B82; --lichen:#EEF2C2; --alert:#8C3A45;
+  --c-gaz:#A9472A; --c-bois:#7FA03A; --c-grid:#2E6CB8; --c-sun:#D4950F; --c-sun-line:#8F6300; --c-gain:#2F6146; --c-loss:#8C3A45;
+  --on-dark:#FFFFFF; --on-sun:#0B0B0B; --grid-line:#DCE2DB; --axis:#A9B3AA;
+  --font-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;
+  --barH:76px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#141B17; --paper-2:#1D2722; --ink:#E3E9E4; --ink-2:#A8B6AE; --rule:#34433B;
+    --forest:#86C29C; --forest-soft:#2E5240; --slate:#93BEE3; --lichen:#363C1C; --alert:#E3909B;
+    --c-gaz:#BE5631; --c-bois:#86A840; --c-grid:#4F8FDD; --c-sun:#C99418; --c-sun-line:#E2B44E; --c-gain:#86C29C; --c-loss:#E3909B;
+    --grid-line:#26322B; --axis:#4A5A50; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141B17; --paper-2:#1D2722; --ink:#E3E9E4; --ink-2:#A8B6AE; --rule:#34433B;
+  --forest:#86C29C; --forest-soft:#2E5240; --slate:#93BEE3; --lichen:#363C1C; --alert:#E3909B;
+  --c-gaz:#BE5631; --c-bois:#86A840; --c-grid:#4F8FDD; --c-sun:#C99418; --c-sun-line:#E2B44E; --c-gain:#86C29C; --c-loss:#E3909B;
+  --grid-line:#26322B; --axis:#4A5A50; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--barH) + 12px)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--font-body);-webkit-font-smoothing:antialiased}
+a{color:var(--slate)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--slate);outline-offset:2px;border-radius:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--font-head);font-weight:700;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(28px,4vw,42px)}
+h2{font-size:clamp(21px,2.4vw,27px);margin-bottom:6px}
+h3{font-size:18px}
+p{margin:0}
+.lead{color:var(--ink-2);max-width:74ch;margin-top:8px}
+.just{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--ink-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ref{font-size:12px;font-weight:700;text-decoration:none;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin:0 1px;white-space:nowrap}
+.est{font-size:12px;color:var(--ink-2);border:1px dashed var(--ink-2);border-radius:4px;padding:0 4px;white-space:nowrap}
+
+/* En-tête */
+header.top{padding:34px 0 20px}
+.top-row{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.btn{white-space:nowrap;font:inherit;font-size:14px;font-weight:700;padding:8px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--paper-2)}
+
+/* Onglets et barre de projet, toujours visibles */
+.sticky{position:sticky;top:0;z-index:30;background:var(--paper)}
+nav.tabs{border-bottom:1px solid var(--rule)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{font:inherit;font-weight:700;font-size:15px;color:var(--ink-2);background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 12px 10px;cursor:pointer;white-space:nowrap}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--forest)}
+body[data-tab="met"] .bar{display:none}
+.bar{border-bottom:1px solid var(--ink)}
+.more-links{font-size:14px;margin-top:14px;color:var(--ink-2)}
+.bar .wrap{display:flex;align-items:center;gap:10px 30px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.scen{display:inline-flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.scen button{font:inherit;font-weight:700;font-size:14px;padding:8px 13px;border:0;border-left:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.scen button:first-child{border-left:0}
+.scen button:hover{background:var(--paper-2)}
+.scen button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.scen button.step-end{border-right:2px solid var(--ink)}
+.scen button.step-end + button{border-left:0}
+.view-pad{padding-top:28px}
+.form2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:start;margin-top:8px}
+.fcol{min-width:0}
+.sit-cols{margin-top:18px;gap:12px 48px}
+.next .btn{margin:0 8px 8px 0}
+.scen button.cur{box-shadow:inset 0 -4px 0 var(--forest)}
+.btn.primary{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+.btn.primary:hover{background:color-mix(in srgb,var(--forest) 85%,var(--ink))}
+.next{margin:18px 0 0}
+.recap{font-size:15px;background:var(--paper-2);border-radius:8px;padding:12px 14px;margin:0 0 22px;line-height:1.5}
+.recap button{all:unset;cursor:pointer;color:var(--slate);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.recap button:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+#donnees h2,#situation h2{margin-bottom:4px}
+dl.facts{margin:0;border-top:1px solid var(--ink)}
+dl.facts div{display:grid;grid-template-columns:minmax(150px,210px) 1fr;gap:4px 16px;padding:10px 0;border-bottom:1px solid var(--rule)}
+dl.facts dt{font-weight:700}
+dl.facts dd{margin:0}
+.keys{display:flex;gap:26px;margin-left:auto;align-items:baseline}
+.key{line-height:1.15}
+.key b{display:block;font-family:var(--font-head);font-size:23px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.key span{font-size:13px;color:var(--ink-2)}
+.key.neg b{color:var(--alert)}
+
+/* Simulateur : formulaire et résultats */
+.sim{display:grid;grid-template-columns:minmax(0,450px) minmax(0,1fr);gap:44px;align-items:start;padding-top:28px}
+.res{padding:0 0 28px}
+.form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.form-actions .count{font-size:14px;color:var(--ink-2)}
+fieldset.g{border:0;border-top:2px solid var(--ink);margin:0 0 28px;padding:12px 0 0;min-width:0}
+fieldset.g legend{font-family:var(--font-head);font-weight:700;font-size:19px;padding:0 10px 0 0}
+fieldset.g .gi{font-size:14px;color:var(--ink-2);margin:2px 0 4px}
+fieldset.g .offnote{display:none;font-size:14px;font-weight:700;color:var(--ink-2);background:var(--paper-2);padding:6px 10px;border-radius:6px;margin:8px 0 2px}
+fieldset.g.off .offnote{display:block}
+fieldset.g.off .f{opacity:.55}
+.f{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.f[hidden]{display:none}
+.f > label,.f > .lab{font-weight:700;line-height:1.3}
+.f .ctl{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.f.wide{grid-template-columns:1fr}
+.f.wide .ctl{justify-content:flex-start}
+.f input[type=text]{width:118px;font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:7px 9px;border:1px solid var(--rule);border-radius:6px;background:var(--lichen);color:var(--ink)}
+.f input[type=text]::placeholder{color:var(--ink-2);opacity:1}
+.f input.cp{width:96px;text-align:left;letter-spacing:.04em}
+.f select{font:inherit;padding:7px 9px;border:1px solid var(--rule);border-radius:6px;background:var(--lichen);color:var(--ink);max-width:100%;width:100%}
+.f input[aria-invalid="true"],.f select[aria-invalid="true"]{border-color:var(--alert);outline:2px solid var(--alert)}
+.f input[type=checkbox]{width:22px;height:22px;accent-color:var(--forest);margin:0}
+.f .unit{font-size:14px;color:var(--ink-2);min-width:2.6em}
+.f .help{grid-column:1/-1;font-size:14px;color:var(--ink-2);line-height:1.45}
+.f .out{grid-column:1/-1;font-size:14px;font-weight:700;color:var(--forest);line-height:1.45}
+.f .out:empty,.f .warn:empty{display:none}
+.f .warn{grid-column:1/-1;font-size:14px;color:var(--alert);line-height:1.45}
+.radios{display:flex;flex-wrap:wrap;gap:6px}
+.radios input{position:absolute;opacity:0;width:1px;height:1px}
+.radios label{font-size:14px;font-weight:700;padding:7px 11px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;background:var(--paper)}
+.radios label:hover{background:var(--paper-2)}
+.radios input:checked + label{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+.radios input:focus-visible + label{outline:3px solid var(--slate);outline-offset:2px}
+
+/* Résultats */
+.res h2{margin-bottom:10px}
+.hero{font-family:var(--font-head);font-size:clamp(19px,2vw,23px);font-weight:500;line-height:1.35;margin:0 0 6px;max-width:62ch}
+.hero strong{font-weight:700}
+.hero2{color:var(--ink-2);margin:0 0 16px;max-width:66ch}
+.energy svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink-2);margin:6px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.line{height:3px;border-radius:2px;vertical-align:3px;width:16px}
+.block-h{margin:26px 0 8px;font-size:17px}
+table.ledger{width:100%;border-collapse:collapse;font-size:15px}
+table.ledger th{font-weight:700;text-align:left;color:var(--ink-2);font-size:13px;padding:7px 8px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+table.ledger td{padding:8px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+table.ledger th.num,table.ledger td.num{text-align:right}
+table.ledger th.num{white-space:normal}
+table.ledger tr.total td{font-weight:700;border-top:1px solid var(--ink);border-bottom:2px solid var(--ink);background:var(--paper-2)}
+table.ledger tr.sub td{font-weight:700;color:var(--ink-2);padding-top:16px;border-bottom:1px solid var(--ink-2)}
+table.ledger td.cmt{color:var(--ink-2);font-size:14px}
+table.ledger tr.dim td{color:var(--ink-2)}
+.contrib td.lab{width:46%}
+.cbar{position:relative;height:12px;min-width:110px}
+.cbar .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--axis)}
+.cbar .b{position:absolute;top:0;bottom:0;border-radius:3px}
+.cbar .b.pos{left:50%;background:var(--c-gain)}
+.cbar .b.neg{right:50%;background:var(--c-loss)}
+.sign{font-weight:700}
+details.more{margin-top:12px;border-top:1px solid var(--rule)}
+details.more > summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--ink)}
+details.more > summary::marker{color:var(--forest)}
+.scen-t td.lab button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.scen-t td.lab button:hover{text-decoration-color:var(--forest)}
+.scen-t tr.on td{background:var(--lichen)}
+.sbar{height:10px;background:var(--paper-2);border-radius:5px;min-width:90px;position:relative}
+.sbar span{position:absolute;left:0;top:0;bottom:0;background:var(--forest);border-radius:5px}
+
+/* Sections pleine largeur */
+section.block{padding:46px 0 6px}
+section.block > .wrap > header{margin-bottom:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px 44px;align-items:start}
+.cat{border-left:4px solid var(--forest);padding:6px 0 6px 14px;margin:0 0 22px;max-width:80ch}
+.cat b{font-family:var(--font-head);font-size:19px}
+ul.checks{list-style:none;margin:8px 0 0;padding:0}
+ul.checks li{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
+ul.checks .st{font-weight:700;font-size:13px;white-space:nowrap}
+ul.checks .st::before{display:inline-block;width:1.2em;font-size:15px}
+ul.checks .ok .st{color:var(--forest)} ul.checks .ok .st::before{content:"✓"}
+ul.checks .no .st{color:var(--alert)} ul.checks .no .st::before{content:"✗"}
+ul.checks .chk .st{color:var(--ink-2)} ul.checks .chk .st::before{content:"?"}
+ul.checks .wa .st{color:var(--alert)} ul.checks .wa .st::before{content:"!"}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+svg .axis-t{font-size:13px;fill:var(--ink-2);font-family:var(--font-body)}
+svg .lab-t{font-size:14px;fill:var(--ink);font-family:var(--font-body);font-weight:700}
+.chart-head{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.radios.sm label{font-size:13px;padding:5px 9px}
+.sizes tr.on td{background:var(--lichen);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+.rule{display:grid;grid-template-columns:210px 1fr minmax(220px,.8fr);gap:8px 24px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.rule:first-of-type{border-top:1px solid var(--ink)}
+.rule h3{font-size:16px}
+.rule .tag{display:block;font-size:13px;color:var(--ink-2);font-weight:400;margin-top:3px}
+.rule .you{border-left:3px solid var(--forest);padding-left:12px}
+.rule .you b{display:block;font-size:13px;color:var(--ink-2)}
+dl.method{margin:0;display:grid;grid-template-columns:minmax(160px,240px) 1fr;border-top:1px solid var(--ink)}
+dl.method dt,dl.method dd{margin:0;padding:12px 0;border-bottom:1px solid var(--rule)}
+dl.method dt{font-weight:700;padding-right:18px}
+dl.method dd{max-width:90ch}
+ol.sources{padding-left:0;list-style:none;margin:0}
+ol.sources li{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+ol.sources li:target{background:var(--lichen)}
+ol.sources .sid{font-weight:700;font-variant-numeric:tabular-nums}
+ol.sources a{word-break:break-word}
+footer{padding:44px 0 70px;color:var(--ink-2);font-size:14px}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.4;max-width:280px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+.tip.show{opacity:1;transform:none}
+.tip b{display:block;font-family:var(--font-head)}
+.changed{animation:flash .9s ease-out}
+@keyframes flash{from{background:var(--lichen)}to{background:transparent}}
+
+/* Tablette et mobile */
+@media (max-width:980px){
+  .form2{grid-template-columns:minmax(0,1fr)}
+  .sim{grid-template-columns:minmax(0,1fr);gap:20px}
+  .sim > *{min-width:0}
+  .rule{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .wrap{padding-left:16px;padding-right:16px}
+  .sim{padding-top:20px}
+  .just{text-align:left;hyphens:manual}
+  header.top{padding:22px 0 14px}
+  .top-row{flex-direction:column-reverse;gap:10px}
+  .scen button{padding:6px 4px}
+  .bar .wrap{gap:8px 14px;padding-top:8px;padding-bottom:8px}
+  nav.tabs button{font-size:14px;padding:10px 10px 8px}
+  .scen{width:100%}
+  .scen button{flex:1 1 0;min-width:0;font-size:12px;white-space:normal;line-height:1.2;padding:5px 3px}
+  .view-pad{padding-top:20px}
+  .keys{margin-left:0;gap:16px;width:100%;justify-content:space-between}
+  .key b{font-size:17px}
+  .key span{font-size:12px}
+  .f{grid-template-columns:1fr}
+  .f .ctl{justify-content:flex-start}
+  dl.method{grid-template-columns:1fr}
+  dl.facts div{grid-template-columns:1fr}
+  dl.method dt{border-bottom:0;padding-bottom:0}
+  ul.checks li{grid-template-columns:1fr;gap:2px}
+  .cols{grid-template-columns:1fr}
+  table.ledger{font-size:14px}
+  .contrib td.lab{width:auto}
+  .hide-m{display:none}
+}
+@media print{
+  .sticky{position:static}
+  nav.tabs{display:none}
+  [role="tabpanel"][hidden]{display:block!important}
+  .scen,.btn,.chips,.tip,.form-actions,.radios.sm{display:none!important}
+  .view[hidden]{display:block!important}
+  body{font-size:11pt;background:#fff;color:#000}
+  .sim{grid-template-columns:1fr}
+  details.more{display:block}
+  .f input,.f select{background:#fff;border:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div>
+        <h1>Pompe à chaleur et panneaux solaires</h1>
+        <p class="lead just">Remplissez votre situation dans « Données d'entrée », puis choisissez un projet : les aides, le reste à charge et les économies d'énergie se recalculent à chaque saisie. Barèmes et prix à jour au 25 décembre 2026.</p>
+      </div>
+      <button class="btn" id="themeBtn" type="button" aria-label="Changer de thème">Thème : auto</button>
+    </div>
+  </div>
+</header>
+
+<div class="sticky" id="sticky">
+<nav class="tabs" aria-label="Parties du simulateur">
+  <div class="wrap" role="tablist">
+    <button type="button" role="tab" id="tab-sim" aria-controls="p-sim" aria-selected="true" data-tab="sim">Simulation</button>
+    <button type="button" role="tab" id="tab-reg" aria-controls="p-reg" aria-selected="false" tabindex="-1" data-tab="reg">Règles</button>
+    <button type="button" role="tab" id="tab-met" aria-controls="p-met" aria-selected="false" tabindex="-1" data-tab="met">Méthode et sources</button>
+  </div>
+</nav>
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="scen" role="group" aria-label="Données d'entrée, situation et projets">
+      <button type="button" class="step" data-go="data" aria-pressed="false">Données d'entrée</button>
+      <button type="button" class="step step-end" data-go="sit" aria-pressed="false">Votre situation</button>
+      <button type="button" data-scen="both" aria-pressed="true">PAC et panneaux</button>
+      <button type="button" data-scen="pac" aria-pressed="false">PAC seule</button>
+      <button type="button" data-scen="pv" aria-pressed="false">Panneaux seuls</button>
+    </div>
+    <div class="keys">
+      <div class="key" id="kSave"><b>—</b><span>économisés par an</span></div>
+      <div class="key" id="kRac"><b>—</b><span>à payer après aides</span></div>
+      <div class="key" id="kPay"><b>—</b><span>pour rentabiliser</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<main>
+<div role="tabpanel" id="p-sim" aria-labelledby="tab-sim">
+<section class="view" id="donnees" data-view="data" aria-labelledby="h-don">
+  <div class="wrap view-pad">
+    <h2 id="h-don">Données d'entrée</h2>
+    <p class="lead just">Votre situation d'aujourd'hui, qui sert à tous les projets. Les valeurs de départ sont des exemples : remplacez-les par les vôtres, en vous aidant de vos factures.</p>
+    <div class="form-actions">
+      <button class="btn" type="button" id="resetBtn">Rétablir les valeurs de départ</button>
+      <span class="count" id="saveState" aria-live="polite"></span>
+    </div>
+    <form id="formData" class="form2" onsubmit="return false" novalidate></form>
+    <p class="next"><button class="btn primary" type="button" data-go="sit">Voir votre situation</button></p>
+  </div>
+</section>
+
+<section class="view" id="situation" data-view="sit" aria-labelledby="h-brief" hidden>
+  <div class="wrap view-pad">
+    <h2 id="h-brief">Votre situation</h2>
+    <p class="lead just">Ce que la page déduit de vos données d'entrée, avant tout projet.</p>
+    <div class="cols sit-cols">
+      <div><dl class="facts" id="briefFacts"></dl></div>
+      <div>
+        <h3 class="block-h" style="margin-top:0">Votre facture d'énergie aujourd'hui</h3>
+        <table class="ledger" id="briefBill"><thead><tr><th>Ligne de facture</th><th class="num">Par an</th></tr></thead><tbody></tbody></table>
+        <h3 class="block-h">Énergie achetée par an</h3>
+        <div class="energy" id="briefEnergy"></div>
+        <div class="legend" id="briefLegend"></div>
+      </div>
+    </div>
+    <p class="next"><button class="btn" type="button" data-go="data">Modifier vos données d'entrée</button> <button class="btn primary" type="button" data-go="res" id="briefGo">Voir les résultats</button></p>
+  </div>
+</section>
+
+<div class="view" data-view="res" id="resultats" hidden>
+<section id="simulation" aria-label="Simulation">
+  <div class="wrap sim">
+    <div>
+      <div class="recap" id="recap"></div>
+      <form id="formRes" onsubmit="return false" novalidate></form>
+    </div>
+    <div class="res" id="res" aria-labelledby="h-res">
+      <h2 id="h-res">Vos économies chaque année</h2>
+      <p class="hero" id="hero" aria-live="polite"></p>
+      <p class="hero2" id="hero2"></p>
+      <div class="energy" id="energy"></div>
+      <div class="legend" id="energyLegend"></div>
+
+      <h3 class="block-h">D'où vient la différence</h3>
+      <table class="ledger contrib" id="contrib">
+        <thead><tr><th>Poste</th><th class="num">Par an</th><th class="hide-m"><span class="sr">Sens</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <details class="more" id="billBox">
+        <summary>Votre facture d'énergie, avant et après</summary>
+        <table class="ledger" id="bill">
+          <thead><tr><th>Ligne de facture</th><th class="num">Aujourd'hui</th><th class="num">Après travaux</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+
+      <h3 class="block-h">Les trois projets comparés</h3>
+      <div style="overflow-x:auto"><table class="ledger scen-t" id="scenTable">
+        <thead><tr><th>Projet</th><th class="num">Économie par an</th><th class="hide-m"><span class="sr">Barre</span></th><th class="num">Reste à charge</th><th class="num">Rentabilisé en</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="muted" style="font-size:14px;margin-top:8px">Cliquez sur un projet pour l'afficher partout dans la page.</p>
+      <p class="more-links">Plus bas : <a href="#aides">les aides et les coûts</a>, <a href="#mois">le détail mois par mois</a> et <a href="#sur20">le gain sur 20 ans</a>. Votre situation se modifie dans « Données d'entrée ».</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="aides" aria-labelledby="h-aid">
+  <div class="wrap">
+    <header><h2 id="h-aid">Aides et coûts</h2>
+      <p class="lead just">Montants TTC. La prime Coup de pouce vient d'un fournisseur d'énergie ; demandez son offre écrite et signez-la avant le devis.</p></header>
+    <div class="cat" id="catBox"></div>
+    <div class="cols">
+      <div>
+        <h3 class="block-h" style="margin-top:0">Ce que vous payez</h3>
+        <div style="overflow-x:auto"><table class="ledger" id="costTable"><thead><tr><th>Poste</th><th class="num">Montant</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div>
+        <h3 class="block-h" style="margin-top:0">Conditions de la prime Coup de pouce</h3>
+        <ul class="checks" id="ceeChecks"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="mois" aria-labelledby="h-mois">
+  <div class="wrap">
+    <header><h2 id="h-mois">Mois par mois</h2>
+      <p class="lead just" id="moisLead"></p></header>
+    <div class="chart-head"><div class="legend" id="moisLegend"></div></div>
+    <div class="chart" id="moisChart"></div>
+    <details class="more">
+      <summary>Les chiffres de chaque mois</summary>
+      <div style="overflow-x:auto"><table class="ledger" id="moisTable"></table></div>
+    </details>
+
+    <h3 class="block-h" style="margin-top:36px">Quelle puissance de panneaux ?</h3>
+    <p class="lead just" id="sizesLead"></p>
+    <div style="overflow-x:auto;margin-top:10px"><table class="ledger sizes" id="sizes"></table></div>
+
+    <h3 class="block-h" id="sur20" style="margin-top:36px">Sur 20 ans</h3>
+    <div class="chart-head">
+      <p class="lead just" id="cumLead" style="margin:0"></p>
+      <div class="radios sm" role="radiogroup" aria-label="Évolution des prix de l'énergie" id="growth"></div>
+    </div>
+    <div class="chart" id="cumChart"></div>
+  </div>
+</section>
+</div>
+
+</div>
+
+<div role="tabpanel" id="p-reg" aria-labelledby="tab-reg" hidden>
+<section class="block" id="regles" aria-labelledby="h-reg">
+  <div class="wrap">
+    <header><h2 id="h-reg">Règles à connaître</h2>
+      <p class="lead">Situation au 25 décembre 2026. La colonne de droite applique chaque règle à votre simulation.</p></header>
+    <div class="chips" id="chips" role="group" aria-label="Filtrer par thème"></div>
+    <div id="rules"></div>
+  </div>
+</section>
+
+</div>
+
+<div role="tabpanel" id="p-met" aria-labelledby="tab-met" hidden>
+<section class="block" id="methode" aria-labelledby="h-met">
+  <div class="wrap">
+    <header><h2 id="h-met">Méthode et sources</h2>
+      <p class="lead just">Comment chaque chiffre est obtenu. Les étiquettes S1, S2… renvoient aux sources ; « estimation » signale une hypothèse de calcul à remplacer par vos devis quand vous les aurez.</p></header>
+    <dl class="method" id="method"></dl>
+    <h3 class="block-h" style="margin-top:34px">Sources</h3>
+    <ol class="sources" id="srcList"></ol>
+  </div>
+</section>
+</div>
+</main>
+<footer><div class="wrap">Simulation indicative : les montants réels dépendent des devis, de l'offre de prime signée et de vos consommations. Vos saisies restent dans ce navigateur.</div></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+<script>
+(function(){
+"use strict";
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => Array.from(el.querySelectorAll(s));
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+/* ---------- Formats ---------- */
+const eur0 = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+const eur2f = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2});
+const n0 = new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0});
+const n1 = new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1});
+const eur = v => eur0.format(Math.round(v) === 0 ? 0 : Math.round(v));
+const eur2 = v => eur2f.format(v);
+const kwh = v => n0.format(Math.round(v)) + "\u00a0kWh";
+const pct = v => n0.format(Math.round(v * 100)) + "\u00a0%";
+const signed = v => { const r = Math.round(v); return r === 0 ? eur0.format(0) : (r > 0 ? "+\u00a0" : "−\u00a0") + eur0.format(Math.abs(r)); };
+const fmtIn = v => (v === "" || v === null || v === undefined) ? "" : String(v).replace(".", ",");
+function parseNum(s){
+  const t = String(s).trim().replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
+  if (t === "") return "";
+  if (!/^-?\d*\.?\d+$/.test(t) && !/^-?\d+\.?$/.test(t)) return null;
+  const v = Number(t);
+  return Number.isFinite(v) ? v : null;
+}
+function payText(pb){
+  if (pb === Infinity) return "plus de 30 ans";
+  if (pb === null) return "jamais";
+  const r = Math.round(pb);
+  return r <= 1 ? "1 an" : r + " ans";
+}
+
+/* ---------- Sources ---------- */
+const SOURCES = [
+  ["cre_gaz","CRE – Prix repère de vente de gaz naturel, grille de janvier 2027","https://www.cre.fr/consommateurs/prix-reperes-et-references/prix-repere-de-vente-de-gaz-naturel-a-destination-des-clients-residentiels.html"],
+  ["trve","Kelwatt – Tarif Bleu EDF, grille en vigueur depuis le 1er août 2026","https://www.kelwatt.fr/prix/tarif-bleu-edf"],
+  ["fioul","Selectra – Prix du fioul au relevé du 4 décembre 2026","https://selectra.info/energie/actualites/marche/fioul-baril-remonte-3-semaines-releve-14-decembre"],
+  ["propane","ENGIE – Prix du gaz propane en 2026","https://particuliers.engie.fr/gaz-naturel/conseils-gaz-naturel/conseils-tarifs-gaz-naturel/prix-gaz-propane.html"],
+  ["propane_kwh","Selectra – Propane en citerne : une tonne fait environ 13 800 kWh","https://selectra.info/propane/guides/citernes/consommation"],
+  ["plafonds","Hello Watt – Plafonds de ressources 2026 de l'Anah","https://www.hellowatt.fr/prime-energie/ma-prime-renov/bareme"],
+  ["cee_bareme","France Électrification – Prime CEE 2027 pour une pompe à chaleur, barème du 11 décembre 2026","https://franceelectrification.fr/pompe-a-chaleur/prime-pompe-a-chaleur-2027"],
+  ["sp_pac","Service-public – Pompes à chaleur : les critères de la prime Coup de pouce chauffage évoluent (2 septembre 2026)","https://www.service-public.gouv.fr/particuliers/actualites/A19057"],
+  ["sp_cdp","Service-public – Prime Coup de pouce chauffage","https://www.service-public.gouv.fr/particuliers/vosdroits/F34421"],
+  ["eco_cdp","Ministère de l'Économie – Prime Coup de pouce chauffage","https://www.economie.gouv.fr/node/35816"],
+  ["mpr_fin","ALEC Ouest Essonne – MaPrimeRénov' ne finance plus les pompes à chaleur depuis le 9 décembre 2026","https://www.alec-ouest-essonne.fr/particuliers/pompe-a-chaleur-maprimerenov-fin-9-decembre/"],
+  ["ptz","Selectra – Éco-PTZ 2026","https://selectra.info/energie/actualites/marche/eco-ptz-2026-pret-taux-zero-renovation-reste-a-charge"],
+  ["ptz27","Moneyvox – Éco-PTZ : ce que change le budget 2027","https://www.moneyvox.fr/credit/actualites/111800/eco-ptz-ce-que-change-le-budget-2027-pour-les-credits-travaux"],
+  ["rge27","Tesla Mag – 1er janvier 2027 : ce qui change pour les installateurs","https://www.tesla-mag.com/installateurs-1er-janvier-2027-ce-qui-change/"],
+  ["scop","Selectra – Rendement des pompes à chaleur selon la région et les émetteurs (mesures de l'ADEME)","https://selectra.info/energie/actualites/marche/pompe-a-chaleur-rendement-region-radiateur"],
+  ["ademe_pac","Hello Watt – Une étude de l'ADEME confirme la performance des pompes à chaleur","https://www.hellowatt.fr/blog/etude-ademe-haute-performance-pompes-a-chaleur/"],
+  ["prix_pac","Quelle Énergie – Prix d'une PAC air-eau en 2026","https://www.quelleenergie.fr/prix-travaux/pompe-a-chaleur/pac-air-eau"],
+  ["entretien","ADEME – Quand faire l'entretien de sa chaudière ou de sa PAC ?","https://agirpourlatransition.ademe.fr/particuliers/amenager-maison/chauffer/quand-faire-entretien-chaudiere"],
+  ["entretien_pac","Selectra – Entretien de la PAC : obligatoire tous les deux ans","https://selectra.info/energie/actualites/renovation-energetique/contrat-entretien-annuel-pac-obligatoire-tous-les-deux-ans-2026"],
+  ["terr","Idée Éco – Les 109 territoires d'électrification","https://idee-eco.fr/observatoire/electrification"],
+  ["prime_gaz","Hello Watt – Prime « sortie du gaz »","https://www.hellowatt.fr/blog/prime-sortie-gaz/"],
+  ["compteur","Choisir.com – Suppression du compteur de gaz GRDF","https://www.choisir.com/energie/articles/171914/suppression-du-compteur-de-gaz-tout-savoir-sur-la-depose-de-votre-compteur-grdf"],
+  ["kwc","Selectra – Production d'un kWc selon la région","https://selectra.info/energie/solaire/kwc"],
+  ["pvgis_reg","Selectra – Potentiel solaire par région (données PVGIS)","https://selectra.info/energie/solaire/potentiel"],
+  ["pvgis","PVGIS (Commission européenne) – Production estimée pour une adresse","https://re.jrc.ec.europa.eu/pvg_tools/fr/"],
+  ["prix_pv","Selectra – Prix des panneaux solaires en 2026","https://selectra.info/energie/solaire/prix"],
+  ["rachat","Forum Énergie – Tarif de rachat photovoltaïque 2027","https://www.forumenergie.fr/quel-tarif-rachat-photovoltaique-puis-je-vendre-mon-electricite/"],
+  ["rachat2","Tesla Mag – Photovoltaïque 2027 : 1,1 c€ le kWh injecté, plus de prime","https://www.tesla-mag.com/tarif-rachat-surplus-photovoltaique-2027-installateur/"],
+  ["tva_pv","Hello Watt – TVA à 5,5 % sur le solaire","https://www.hellowatt.fr/blog/tva-5-5-solaire/"],
+  ["sp_vente","Service-public – Panneaux solaires : consommer l'électricité et vendre le surplus","https://www.service-public.gouv.fr/particuliers/vosdroits/F36490/1?idFicheParent=F31487"],
+  ["sp_dp","Service-public – Autorisation d'urbanisme pour des panneaux solaires sur un toit","https://www.service-public.gouv.fr/particuliers/vosdroits/F36798"],
+  ["granules","Propellet – Prix du granulé de bois, indice du 3e trimestre 2026","https://www.propellet.fr/le-granule-de-bois/le-prix-du-granule/"],
+  ["stere","Mon habitat durable – Stère de bois : prix 2026 d'après le relevé du CEEB","https://mon-habitat-durable.fr/guide-stere-de-bois-chauffage/"],
+  ["stere_ademe","ADEME – Guide pratique « Se chauffer au bois » (un stère fait environ 1 500 kWh)","https://draaf.grand-est.agriculture.gouv.fr/IMG/pdf/201510_Guide-ADEME-pratique-se-chauffer-au-bois_cle07a699.pdf"],
+  ["stere_kwh","BEDE – Prix du stère de bois en 2026 (un stère de feuillu dur sec fait 1 800 kWh)","https://bede-asso.org/prix-stere-bois-2026-longueur/"],
+  ["rdt_buches","ADEME – Chauffage au bois : moins consommer, moins polluer (rendement des poêles à bûches)","https://agirpourlatransition.ademe.fr/particuliers/amenager-maison/chauffer/chauffage-bois-moins-consommer-moins-polluer"],
+  ["rdt_gran","ADEME – Se chauffer au bois : les bons gestes (rendement des poêles à granulés)","https://agirpourlatransition.ademe.fr/particuliers/maison/travaux/bien-chauffer-bois-moins-polluer"],
+  ["guide_bois","ADEME – Guide « Adopter le chauffage au bois » (rendement d'une cheminée ouverte)","https://librairie.ademe.fr/ged/7199/guide-adopter-chauffage-bois.pdf"],
+  ["ademe_bois","ADEME – Chauffage au bois : entretien et ramonage","https://agirpourlatransition.ademe.fr/particuliers/maison/chauffage-bois"],
+  ["ademe_bois_conso","ADEME – Chauffage au bois : consommation des appareils récents","https://agirpourlatransition.ademe.fr/particuliers/maison/chauffage/chauffage-bois"],
+  ["rsd","Assemblée nationale – Réponse sur le ramonage (règlement sanitaire départemental type, article 31)","https://www.assemblee-nationale.fr/dyn/14/questions/QANR5L14QE94579.pdf"],
+  ["seche_cycle","Selectra – Sèche-linge à évacuation, à condensation ou à pompe à chaleur : consommation par cycle","https://selectra.info/energie/actualites/marche/seche-linge-condensation-evacuation-pompe"],
+  ["seche_bosch","Selectra – Sèche-linge à pompe à chaleur ou à condensation : l'écart sur un an","https://selectra.info/energie/actualites/marche/seche-linge-pompe-a-chaleur-ou-condensation-ecart-sur-un-an"],
+  ["seche_ademe","ENGIE – Consommation d'un sèche-linge (données de l'ADEME : 183 cycles par an)","https://particuliers.engie.fr/economies-energie/conseils-economies-energie/conseils-calcul-consommation/consommation-seche-linge"],
+  ["clim_label","JeChange – Climatisation : le SEER, l'indicateur qui décide de la facture (350 heures par été)","https://www.jechange.fr/energie/electricite/news/climatisation-seer-indicateur-achat-facture"],
+  ["clim_classes","Carrier – Classes énergétiques des climatiseurs selon le SEER","https://www.e-catalogue.carrier.com/price-list/2021/fr/index-30.html"],
+  ["clim_qc","UFC-Que Choisir – Climatiseurs mobiles : l'efficacité énergétique enjolivée","https://www.quechoisir.org/actualite-climatiseurs-mobiles-l-efficacite-energetique-enjolivee-n44028"],
+  ["clim_ademe","Thermor – Climatiseur mobile : consommation d'après l'ADEME","https://www.thermor.fr/nos-conseils/clim-mobile-fonctionnement-prix-limites"],
+  ["clim_btu","Selectra – Consommation d'un climatiseur mobile (BTU et kW)","https://selectra.info/energie/guides/conso/climatiseur-mobile"],
+  ["clim_match","Selectra – Climatiseur mobile ou split : le match des consommations","https://selectra.info/energie/actualites/marche/climatiseur-mobile-ou-split-match-consommations"]
+];
+const SRC = {}; SOURCES.forEach((s, i) => { SRC[s[0]] = i + 1; });
+function T(str){
+  str = String(str).replace(/(\d) (\d{3})(?!\d)/g, "$1\u202f$2").replace(/(\d) (kWh|kWc|kVA|kW|€|%|ans|mois|m²|c€)/g, "$1\u00a0$2");
+  return str.replace(/\{([a-z0-9_]+|E)\}/g, (m, k) => {
+    if (k === "E") return `<span class="est" title="Hypothèse de calcul, à remplacer par vos devis">estimation</span>`;
+    const n = SRC[k];
+    return n ? `<a class="ref" href="#src-${n}" title="Source S${n}">S${n}</a>` : m;
+  });
+}
+
+/* ---------- Constantes ---------- */
+const norm = a => { const s = a.reduce((x, y) => x + y, 0); return a.map(v => v / s); };
+const C = {
+  gaz:{prixCuisson:0.20961, aboCuissonAn:152.46},
+  fioulKwhL:10,
+  abo:{3:145.56, 6:190.32, 9:238.56, 12:285.12, 15:328.80},
+  eta:{standard:.78, bt:.85, cond:.90},
+  etaEcs:{standard:.65, bt:.70, cond:.78},
+  scop:{rad_ht:2.6, rad_bt:3.0, plancher:3.5},
+  copEcs:{pac:2.3, thermo:2.6, joule:.92},
+  stereKwh:1700, granKwhKg:4.6, etaBois:{buches_recent:.75, buches_ancien:.50, foyer_ouvert:.15, granules:.85},
+  seche:{pac:1.3, cond:3.9, evac:4.0}, secheJour:.3, climEff:{split:6.1, mobile:2.3}, climJour:.9,
+  ballon:.92, ecsPers:800, cookBase:150, cookPers:75, induction:.55,
+  prodZone:{H1a:1000, H1b:1000, H1c:1100, H2a:1050, H2b:1100, H2c:1200, H2d:1300, H3:1400}, prodIdf:1050,
+  orient:{
+    0:{E:.93,SE:.93,S:.93,SO:.93,O:.93}, 15:{E:.92,SE:.95,S:.97,SO:.95,O:.92}, 30:{E:.90,SE:.96,S:1,SO:.96,O:.90},
+    45:{E:.85,SE:.93,S:.97,SO:.93,O:.85}, 60:{E:.78,SE:.88,S:.91,SO:.88,O:.78}, 90:{E:.55,SE:.66,S:.68,SO:.66,O:.55}},
+  ombre:{none:1, light:.95, strong:.85},
+  k:{absent:2.6, mixte:2.0, present:1.5}, kPilot:.85,
+  day:{heat:.6, ecs:.5, ve:.3},
+  pvHTfix:1800, pvHTkwc:1200, pvDeg:.005, rachatIdx:.02,
+  ptzMax:15000,
+  cee:{tm:{H1:[5600,11200],H2:[5600,11200],H3:[5180,10360]}, m:{H1:[5260,10520],H2:[4800,9600],H3:[4110,8220]},
+       i:{H1:[9420,9420],H2:[8650,8650],H3:[7510,7510]}, s:{H1:[4590,4590],H2:[3820,3820],H3:[2680,2680]}},
+  plaf:{
+    idf:{tm:[24031,35270,42357,49455,56580], m:[29253,42933,51564,60208,68877], i:[40851,60051,71846,84562,96817], add:{tm:7116,m:8663,i:12257}},
+    autres:{tm:[17363,25393,30540,35676,40835], m:[22259,32553,39148,45735,52348], i:[31185,45842,55196,64550,73907], add:{tm:5151,m:6598,i:9357}}}
+};
+const SH = {
+  pv:norm([3.2,5.0,8.5,11.0,12.4,12.6,12.9,11.8,9.4,6.6,3.7,2.9]),
+  heat:norm([18,15.5,13,8.5,3.5,.5,0,0,1.5,7,14,18.5]),
+  ecs:norm([9.9,9.2,9.2,8.3,7.9,7.2,6.8,6.6,7.2,8.4,9.3,10.0]),
+  base:norm([9.8,9.0,9.0,8.4,7.6,7.2,7.0,7.0,7.4,8.6,9.2,9.8]),
+  seche:norm([11,10,9.5,8,7,6,5.5,5.5,6.5,8.5,10.5,12]),
+  clim:norm([0,0,0,0,0,20,38,32,10,0,0,0])
+};
+const MONTHS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const MONTHS_L = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const CAT = {tm:["Très modestes","Bleu"], m:["Modestes","Jaune"], i:["Intermédiaires","Violet"], s:["Supérieurs","Rose"]};
+const FUEL = {gaz:"Gaz naturel", propane:"Propane", fioul:"Fioul", elec:"Électricité", bois:"Bois"};
+const isBoiler = H => H.energie === "gaz" || H.energie === "propane" || H.energie === "fioul";
+const hasWoodH = H => H.energie === "bois" || !!H.bois_app;
+const isGran = H => H.bois_appareil === "granules";
+const SCEN = {both:"PAC et panneaux", pac:"PAC seule", pv:"Panneaux seuls"};
+
+const DEPTS = {"01":["Ain","H1c"],"02":["Aisne","H1a"],"03":["Allier","H1c"],"04":["Alpes-de-Haute-Provence","H2d"],"05":["Hautes-Alpes","H1c"],"06":["Alpes-Maritimes","H3"],"07":["Ardèche","H2d"],"08":["Ardennes","H1b"],"09":["Ariège","H2c"],"10":["Aube","H1b"],"11":["Aude","H3"],"12":["Aveyron","H2c"],"13":["Bouches-du-Rhône","H3"],"14":["Calvados","H1a"],"15":["Cantal","H1c"],"16":["Charente","H2b"],"17":["Charente-Maritime","H2b"],"18":["Cher","H2b"],"19":["Corrèze","H1c"],"2A":["Corse-du-Sud","H3"],"2B":["Haute-Corse","H3"],"21":["Côte-d'Or","H1c"],"22":["Côtes-d'Armor","H2a"],"23":["Creuse","H1c"],"24":["Dordogne","H2c"],"25":["Doubs","H1c"],"26":["Drôme","H2d"],"27":["Eure","H1a"],"28":["Eure-et-Loir","H1a"],"29":["Finistère","H2a"],"30":["Gard","H3"],"31":["Haute-Garonne","H2c"],"32":["Gers","H2c"],"33":["Gironde","H2c"],"34":["Hérault","H3"],"35":["Ille-et-Vilaine","H2a"],"36":["Indre","H2b"],"37":["Indre-et-Loire","H2b"],"38":["Isère","H1c"],"39":["Jura","H1c"],"40":["Landes","H2c"],"41":["Loir-et-Cher","H2b"],"42":["Loire","H1c"],"43":["Haute-Loire","H1c"],"44":["Loire-Atlantique","H2b"],"45":["Loiret","H1b"],"46":["Lot","H2c"],"47":["Lot-et-Garonne","H2c"],"48":["Lozère","H2d"],"49":["Maine-et-Loire","H2b"],"50":["Manche","H2a"],"51":["Marne","H1b"],"52":["Haute-Marne","H1b"],"53":["Mayenne","H2b"],"54":["Meurthe-et-Moselle","H1b"],"55":["Meuse","H1b"],"56":["Morbihan","H2a"],"57":["Moselle","H1b"],"58":["Nièvre","H1b"],"59":["Nord","H1a"],"60":["Oise","H1a"],"61":["Orne","H1a"],"62":["Pas-de-Calais","H1a"],"63":["Puy-de-Dôme","H1c"],"64":["Pyrénées-Atlantiques","H2c"],"65":["Hautes-Pyrénées","H2c"],"66":["Pyrénées-Orientales","H3"],"67":["Bas-Rhin","H1b"],"68":["Haut-Rhin","H1b"],"69":["Rhône","H1c"],"70":["Haute-Saône","H1b"],"71":["Saône-et-Loire","H1c"],"72":["Sarthe","H2b"],"73":["Savoie","H1c"],"74":["Haute-Savoie","H1c"],"75":["Paris","H1a"],"76":["Seine-Maritime","H1a"],"77":["Seine-et-Marne","H1a"],"78":["Yvelines","H1a"],"79":["Deux-Sèvres","H2b"],"80":["Somme","H1a"],"81":["Tarn","H2c"],"82":["Tarn-et-Garonne","H2c"],"83":["Var","H3"],"84":["Vaucluse","H2d"],"85":["Vendée","H2b"],"86":["Vienne","H2b"],"87":["Haute-Vienne","H1c"],"88":["Vosges","H1b"],"89":["Yonne","H1b"],"90":["Territoire de Belfort","H1b"],"91":["Essonne","H1a"],"92":["Hauts-de-Seine","H1a"],"93":["Seine-Saint-Denis","H1a"],"94":["Val-de-Marne","H1a"],"95":["Val-d'Oise","H1a"]};
+const IDF = new Set(["75","77","78","91","92","93","94","95"]);
+function locate(cp){
+  cp = String(cp || "").trim();
+  if (!/^\d{5}$/.test(cp)) return {ok:false, err:"Saisissez un code postal à 5 chiffres."};
+  if (/^9[78]/.test(cp)) return {ok:false, err:"Ce simulateur couvre la France métropolitaine."};
+  let d = cp.slice(0, 2);
+  if (d === "20") d = (+cp < 20200) ? "2A" : "2B";
+  const e = DEPTS[d];
+  if (!e) return {ok:false, err:"Code postal inconnu."};
+  return {ok:true, dept:d, name:e[0], zoneSub:e[1], zone:e[1].slice(0, 2), idf:IDF.has(d)};
+}
+function plafonds(p, idf){
+  const t = idf ? C.plaf.idf : C.plaf.autres;
+  const f = k => p <= 5 ? t[k][p - 1] : t[k][4] + (p - 5) * t.add[k];
+  return {tm:f("tm"), m:f("m"), i:f("i")};
+}
+function category(p, rfr, idf){
+  const P = plafonds(p, idf);
+  return rfr <= P.tm ? "tm" : rfr <= P.m ? "m" : rfr <= P.i ? "i" : "s";
+}
+
+/* ---------- Valeurs de départ ---------- */
+const H0 = {
+  scenario:"both", hausse:0,
+  persons:2, rfr:38000,
+  cp:"45000", usage:"rp", logement:"maison", age2:true, surface:100,
+  energie:"gaz", chaudiere:"standard", emetteurs:"rad_ht", ecs_src:"chaudiere", cook_src:"gaz",
+  conso_gaz:11370, conso_propane:13800, conso_fioul:1500,
+  prix_gaz:0.17708, abo_gaz_m:30.07, prix_propane:0.153, abo_propane:0, prix_fioul:1.539,
+  bois_app:false, bois_appareil:"buches_recent", bois_steres:4, bois_prix_stere:98, bois_tonnes:2, bois_prix_t:400, bois_garder:true, ent_poele:120,
+  conso_elec:2500, elec_chauff:8000, prix_elec:0.2001, kva_avant:6, ve_kwh:0,
+  seche:false, seche_statut:"inclus", seche_type:"pac", seche_cycles:3.5, seche_jour:false,
+  clim:false, clim_statut:"inclus", clim_type:"split", clim_kw:2.5, clim_h:350, clim_eff:"",
+  devis_pac:12250, scop:"", ecs_after:"pac", induction:true, kva_apres:9, cee:"", aide_locale:0, ent_chaud:130, ent_pac:120,
+  kwc:6, devis_pv:"", orient:"S", incl:30, ombre:"none", prod:"", presence:"mixte", pilotage:false, rachat:0.011,
+  ptz:true, ptz_mois:180
+};
+const LS = "pac-solaire-site-v1";
+let H = Object.assign({}, H0);
+try { const s = localStorage.getItem(LS); if (s) { const o = JSON.parse(s); Object.keys(H0).forEach(k => { if (k in o) H[k] = o[k]; }); } } catch(e) {}
+function save(){ try { localStorage.setItem(LS, JSON.stringify(H)); $("#saveState").textContent = "Vos saisies sont enregistrées dans ce navigateur."; } catch(e) {} }
+
+/* ---------- Modèle ---------- */
+function simulate(H, o){
+  o = o || {};
+  const sc = o.scenario || H.scenario;
+  const hasPAC = sc !== "pv", hasPV = sc !== "pac";
+  const kwc = o.kwc != null ? o.kwc : H.kwc;
+  const loc = locate(H.cp);
+  const loc0 = loc.ok ? loc : {ok:false, dept:"", name:"", zoneSub:"H1a", zone:"H1", idf:false};
+  const cat = category(H.persons, H.rfr, loc0.idf);
+  const fuel = H.energie, boiler = fuel === "gaz" || fuel === "propane" || fuel === "fioul";
+  const woodMain = fuel === "bois", woodComp = !woodMain && !!H.bois_app, hasWood = woodMain || woodComp;
+  const gran = H.bois_appareil === "granules";
+  const woodFuel = hasWood ? (gran ? H.bois_tonnes * 1000 * C.granKwhKg : H.bois_steres * C.stereKwh) : 0;
+  const woodCost = hasWood ? (gran ? H.bois_tonnes * H.bois_prix_t : H.bois_steres * H.bois_prix_stere) : 0;
+  const woodU = woodFuel * (C.etaBois[H.bois_appareil] || .75);
+
+  let Ecomb = 0, u = 0;
+  if (fuel === "gaz"){ Ecomb = H.conso_gaz; u = H.prix_gaz; }
+  else if (fuel === "propane"){ Ecomb = H.conso_propane; u = H.prix_propane; }
+  else if (fuel === "fioul"){ Ecomb = H.conso_fioul * C.fioulKwhL; u = H.prix_fioul / C.fioulKwhL; }
+
+  const ecsSrc = (!boiler && H.ecs_src === "chaudiere") ? "elec" : H.ecs_src;
+  let ecsU = ecsSrc === "autre" ? 0 : C.ecsPers * H.persons;
+  let ecsFuel = boiler && ecsSrc === "chaudiere" ? ecsU / C.etaEcs[H.chaudiere] : 0;
+  let cookGas = (fuel === "gaz" || fuel === "propane") && H.cook_src === "gaz" ? C.cookBase + C.cookPers * H.persons : 0;
+  let scaled = false;
+  if (boiler && ecsFuel + cookGas > .8 * Ecomb){
+    const f = (ecsFuel + cookGas) > 0 ? .8 * Ecomb / (ecsFuel + cookGas) : 0;
+    ecsFuel *= f; cookGas *= f; scaled = true;
+    if (ecsSrc === "chaudiere") ecsU = ecsFuel * C.etaEcs[H.chaudiere];
+  }
+  const heatFuel = boiler ? Math.max(0, Ecomb - ecsFuel - cookGas) : 0;
+  const heatU = boiler ? heatFuel * C.eta[H.chaudiere] : fuel === "elec" ? H.elec_chauff : 0;
+  const elecHeatB = fuel === "elec" ? H.elec_chauff : 0;
+  const heatTot = heatU + woodU;
+  const ecsElecB = ecsSrc === "elec" ? ecsU / C.ballon : 0;
+  const needE = elecHeatB + ecsElecB;
+  const elecShort = H.conso_elec < needE;
+  const consoE = Math.max(H.conso_elec, needE);
+  const dryer = H.seche ? H.seche_cycles * 52 * (C.seche[H.seche_type] || 1.3) : 0;
+  const climEff = H.clim_eff === "" ? C.climEff[H.clim_type] : H.clim_eff;
+  const clim = H.clim ? H.clim_kw * H.clim_h / climEff : 0;
+  const apps = [
+    {kwh:dryer, on:!!H.seche, prevu:H.seche_statut === "prevu", sh:SH.seche, w:H.seche_jour ? 1 : C.secheJour},
+    {kwh:clim, on:!!H.clim, prevu:H.clim_statut === "prevu", sh:SH.clim, w:C.climJour}
+  ].filter(x => x.on && x.kwh > 0);
+  const room = consoE - needE;
+  const inWant = apps.filter(x => !x.prevu).reduce((s, x) => s + x.kwh, 0);
+  const inScale = inWant > room ? (room > 0 ? room / inWant : 0) : 1;
+  const appsClip = inWant > room + 0.5;
+  apps.forEach(x => { x.eff = x.prevu ? x.kwh : x.kwh * inScale; });
+  const appsNew = apps.filter(x => x.prevu).reduce((s, x) => s + x.kwh, 0);
+  const appsIn = apps.filter(x => !x.prevu).reduce((s, x) => s + x.eff, 0);
+  const dryerNew = H.seche && H.seche_statut === "prevu" ? dryer : 0;
+  const climNew = H.clim && H.clim_statut === "prevu" ? clim : 0;
+  const baseE = room - appsIn;
+  const ve = H.ve_kwh, p = H.prix_elec;
+
+  const scopAuto = C.scop[H.emetteurs];
+  const scop = H.scop === "" ? scopAuto : H.scop;
+  const copE = C.copEcs[H.ecs_after];
+  const entB = (boiler ? H.ent_chaud : 0) + (hasWood ? H.ent_poele : 0);
+  const aboCombB = fuel === "gaz" ? H.abo_gaz_m * 12 : fuel === "propane" ? H.abo_propane : 0;
+  const combB = Ecomb * u;
+
+  let loadHeat, loadEcs, cookE = 0, gasLeft, gasLeftCost, aboLeft, entA, kvaA, keepWood = false, woodLeft, woodLeftCost;
+  if (hasPAC){
+    keepWood = woodComp && !!H.bois_garder;
+    woodLeft = keepWood ? woodFuel : 0; woodLeftCost = keepWood ? woodCost : 0;
+    loadHeat = (heatU + (keepWood ? 0 : woodU)) / scop;
+    loadEcs = ecsSrc === "autre" ? 0 : ecsU / copE;
+    const sw = cookGas > 0 && H.induction;
+    cookE = sw ? cookGas * C.induction : 0;
+    gasLeft = sw ? 0 : cookGas;
+    gasLeftCost = gasLeft > 0 ? (fuel === "gaz" ? gasLeft * C.gaz.prixCuisson : gasLeft * u) : 0;
+    aboLeft = gasLeft > 0 ? (fuel === "gaz" ? C.gaz.aboCuissonAn : H.abo_propane) : 0;
+    entA = H.ent_pac + (keepWood ? H.ent_poele : 0); kvaA = H.kva_apres;
+  } else {
+    loadHeat = elecHeatB; loadEcs = ecsElecB; gasLeft = Ecomb; gasLeftCost = combB; aboLeft = aboCombB; entA = entB; kvaA = H.kva_avant;
+    woodLeft = woodFuel; woodLeftCost = woodCost;
+  }
+
+  const prodAuto = loc0.idf ? C.prodIdf : C.prodZone[loc0.zoneSub];
+  const prodSpec = H.prod === "" ? prodAuto : H.prod;
+  const fOr = (C.orient[H.incl] || C.orient[30])[H.orient] || 1;
+  const Pyear1 = kwc * prodSpec * fOr * C.ombre[H.ombre];
+  const Pyear = hasPV ? Pyear1 : 0;
+  const k = C.k[H.presence] * (H.pilotage ? C.kPilot : 1);
+  const wE = H.pilotage ? 1 : C.day.ecs, wV = H.pilotage ? 1 : C.day.ve;
+
+  const M = [];
+  let Ly = 0, Ay = 0, Py = 0, Gy = 0, Sy = 0;
+  for (let m = 0; m < 12; m++){
+    const b = baseE * SH.base[m], v = ve / 12, c = cookE / 12, h = loadHeat * SH.heat[m], e = loadEcs * SH.ecs[m];
+    const d = apps.reduce((s, x) => s + x.eff * x.sh[m], 0), dDay = apps.reduce((s, x) => s + x.eff * x.sh[m] * x.w, 0);
+    const L = b + v + c + h + e + d;
+    const Le = b + c + v * wV + h * C.day.heat + e * wE + dDay;
+    const P = Pyear * SH.pv[m];
+    let A = (P > 0 && Le > 0) ? P * Le / (Le + k * P) : 0;
+    A = Math.min(A, P, L);
+    M.push({L, P, A, G:L - A, S:P - A});
+    Ly += L; Ay += A; Py += P; Gy += L - A; Sy += P - A;
+  }
+
+  const aboB = C.abo[H.kva_avant], aboA = C.abo[kvaA];
+  const bill = {
+    B:{comb:combB, aboComb:aboCombB, bois:woodCost, elec:(consoE + ve + appsNew) * p, aboElec:aboB, ent:entB, sale:0},
+    A:{comb:gasLeftCost, aboComb:aboLeft, bois:woodLeftCost, elec:Gy * p, aboElec:aboA, ent:entA, sale:-Sy * H.rachat}
+  };
+  const tot = x => x.comb + x.aboComb + x.bois + x.elec + x.aboElec + x.ent + x.sale;
+  const totB = tot(bill.B), totA = tot(bill.A), savings = totB - totA;
+  const sunVal = Ay * p, saleVal = Sy * H.rachat;
+
+  const contrib = [];
+  if (hasPAC){
+    if (boiler) contrib.push({k:"fuel", label:`${FUEL[fuel]} en moins pour le chauffage${ecsFuel > 0 ? " et l'eau chaude" : ""}`, v:(heatFuel + ecsFuel) * u});
+    if (elecHeatB > 0) contrib.push({k:"rad", label:"Radiateurs électriques en moins", v:elecHeatB * p});
+    if (ecsElecB > 0) contrib.push({k:"ballon", label:"Ballon électrique en moins", v:ecsElecB * p});
+    if (hasWood && !keepWood) contrib.push({k:"bois", label:`${gran ? "Granulés" : "Bois"} en moins, poêle remplacé par la PAC`, v:woodCost});
+    contrib.push({k:"pacE", label:"Électricité consommée par la PAC", v:-(loadHeat + loadEcs) * p});
+    if (cookGas > 0) contrib.push({k:"cook", label: H.induction ? "Cuisson passée à l'induction" : "Cuisson, restée au gaz", v:cookGas * u - gasLeftCost - cookE * p});
+    if (aboCombB !== aboLeft) contrib.push({k:"abo", label: aboLeft > 0 ? (fuel === "gaz" ? "Abonnement gaz réduit à la formule cuisson" : "Frais fixes de la citerne") : (fuel === "gaz" ? "Abonnement gaz supprimé" : "Frais fixes de la citerne supprimés"), v:aboCombB - aboLeft});
+    if (aboB !== aboA) contrib.push({k:"kva", label:`Abonnement électricité (${H.kva_avant} puis ${kvaA} kVA)`, v:aboB - aboA});
+    if (entB !== entA) contrib.push({k:"ent", label: hasWood ? "Entretien et ramonage" : "Entretien du chauffage", v:entB - entA});
+  }
+  if (hasPV){
+    contrib.push({k:"sun", label:"Électricité de vos panneaux, non achetée", v:sunVal});
+    contrib.push({k:"sale", label:"Vente du surplus", v:saleVal});
+  }
+
+  const pacCost = hasPAC ? H.devis_pac : 0;
+  const ceeCond = {fuel:boiler, usage:H.usage !== "rs", age:H.age2};
+  const ceeOK = ceeCond.fuel && ceeCond.usage && ceeCond.age;
+  const ceeRange = C.cee[cat][loc0.zone];
+  const ceeCalc = ceeOK ? ceeRange[0] : 0;
+  const cee = hasPAC ? (H.cee === "" ? ceeCalc : H.cee) : 0;
+  const aidLoc = hasPAC ? H.aide_locale : 0;
+  const aidPac = Math.min(pacCost, cee + aidLoc);
+  const racPac = pacCost - aidPac;
+  const tvaPv = kwc <= 9 ? .055 : .20;
+  const pvAuto = Math.round((C.pvHTfix + C.pvHTkwc * kwc) * (1 + tvaPv));
+  const pvDevis = H.devis_pv !== "" && kwc === H.kwc;
+  const pvCost = hasPV ? (pvDevis ? H.devis_pv : pvAuto) : 0;
+  const rac = racPac + pvCost;
+  const ptzOK = hasPAC && H.usage !== "rs" && H.age2;
+  const ptzAmt = H.ptz && ptzOK ? Math.min(racPac, C.ptzMax) : 0;
+  const ptzM = H.ptz_mois > 0 ? ptzAmt / H.ptz_mois : 0;
+
+  return {sc, hasPAC, hasPV, kwc, loc, loc0, cat, fuel, boiler, Ecomb, u, ecsSrc, ecsU, ecsFuel, cookGas, scaled, heatFuel, heatU,
+    elecHeatB, ecsElecB, needE, elecShort, consoE, baseE, ve, p, scop, scopAuto, loadHeat, loadEcs, cookE, gasLeft, gasLeftCost, aboLeft,
+    entA, entB, kvaA, aboA, aboB, prodAuto, prodSpec, Pyear1, Pyear, M, Ly, Ay, Py, Gy, Sy, bill, totB, totA, savings, sunVal, saleVal,
+    woodMain, woodComp, hasWood, gran, woodFuel, woodCost, woodU, keepWood, woodLeft, woodLeftCost, heatTot,
+    dryer, dryerNew, clim, climNew, climEff, appsNew, appsIn, appsClip,
+    contrib, eB:Ecomb + woodFuel + consoE + ve + appsNew, eA:gasLeft + woodLeft + Gy, eBcomb:Ecomb, eBgrid:consoE + ve + appsNew, pacCost, ceeCond, ceeOK, ceeRange, ceeCalc, cee,
+    aidLoc, aidPac, racPac, tvaPv, pvAuto, pvDevis, pvCost, rac, ptzOK, ptzAmt, ptzM};
+}
+function cumul(R, g, years){
+  years = years || 20;
+  const non = R.savings - R.sunVal - R.saleVal;
+  const pts = [{y:0, c:-R.rac}];
+  let c = -R.rac;
+  for (let y = 1; y <= years; y++){
+    const f = Math.pow(1 + g, y - 1), d = Math.pow(1 - C.pvDeg, y - 1);
+    c += non * f + R.sunVal * d * f + R.saleVal * d * Math.pow(1 + C.rachatIdx, y - 1);
+    pts.push({y, c});
+  }
+  return pts;
+}
+function breakeven(R, g){
+  if (R.rac <= 0) return 0;
+  if (R.savings <= 0) return null;
+  const pts = cumul(R, g, 30);
+  for (let i = 1; i < pts.length; i++){
+    if (pts[i].c >= 0){ const a = pts[i - 1].c, b = pts[i].c; return (i - 1) + (-a) / (b - a); }
+  }
+  return Infinity;
+}
+
+/* ---------- Formulaire ---------- */
+const KVA = [[3,"3 kVA"],[6,"6 kVA"],[9,"9 kVA"],[12,"12 kVA"],[15,"15 kVA"]];
+const isGasLike = H => H.energie === "gaz" || H.energie === "propane";
+function splitOut(H, R){
+  if (!R.boiler) return "";
+  const parts = [`chauffage ≈ ${kwh(R.heatFuel)}`];
+  if (R.ecsFuel > 0) parts.push(`eau chaude ≈ ${kwh(R.ecsFuel)}`);
+  if (R.cookGas > 0) parts.push(`cuisson ≈ ${kwh(R.cookGas)}`);
+  return "Dont " + parts.join(", ") + ". " + T("{E}");
+}
+function splitWarn(H, R){ return R.scaled ? "Consommation faible pour ce ménage : la part de l'eau chaude et de la cuisson a été réduite. Vérifiez le chiffre." : ""; }
+const GROUPS = [
+  {id:"g-foyer", view:"data", col:1, title:"Votre foyer", intro:"Ces deux chiffres fixent votre catégorie de revenus pour les aides.", fields:[
+    {k:"persons", type:"int", label:"Personnes dans le ménage", min:1, max:20, help:"Toutes les personnes qui vivent dans le logement, vous compris."},
+    {k:"rfr", type:"num", label:"Revenu fiscal de référence", unit:"€", min:0, help:"Somme des revenus fiscaux de référence de tout le ménage. Pour un dossier déposé en 2027, prenez l'avis d'impôt 2026 (revenus 2025).",
+      out:(H,R) => `Catégorie : revenus ${CAT[R.cat][0].toLowerCase()} (profil ${CAT[R.cat][1]} de l'Anah).`}
+  ]},
+  {id:"g-log", view:"data", col:1, title:"Votre logement", fields:[
+    {k:"cp", type:"text", label:"Code postal", help:"Donne la zone climatique et indique si vous êtes en Île-de-France, où les plafonds de revenus sont plus élevés.",
+      out:(H,R) => R.loc.ok ? `${R.loc.name} (${R.loc.dept}), ${R.loc.idf ? "Île-de-France, " : ""}zone climatique ${R.loc.zoneSub}.` : "",
+      warn:(H,R) => R.loc.ok ? "" : R.loc.err + " Le calcul utilise la zone H1 en attendant."},
+    {k:"usage", type:"select", wide:true, label:"Usage du logement", opts:[["rp","Résidence principale, vous y habitez"],["loue","Loué comme résidence principale"],["rs","Résidence secondaire"]],
+      warn:H => H.usage === "rs" ? "Une résidence secondaire n'ouvre droit ni à la prime Coup de pouce pour une PAC, ni à l'éco-PTZ." : ""},
+    {k:"logement", type:"radio", label:"Type de logement", opts:[["maison","Maison"],["appart","Appartement"]],
+      warn:H => H.logement === "appart" ? "Le simulateur est pensé pour une maison : en copropriété, l'unité extérieure de la PAC et les panneaux demandent l'accord de la copropriété." : ""},
+    {k:"age2", type:"check", label:"Logement achevé depuis plus de 2 ans", help:"Condition de la prime Coup de pouce et de l'éco-PTZ."},
+    {k:"surface", type:"num", label:"Surface chauffée", unit:"m²", min:10, max:2000,
+      out:(H,R) => R.heatTot > 0 ? `Chaleur de chauffage à fournir : ${kwh(R.heatTot)} par an, soit ${n0.format(R.heatTot / H.surface)} kWh par m².` : "",
+      warn:(H,R) => H.surface < 90 && R.hasPAC && R.ceeOK && H.cee === "" ? "Le barème de la prime vaut pour 90 m² et plus : en dessous, l'offre sera sans doute plus faible." : ""}
+  ]},
+  {id:"g-ch", view:"data", col:1, title:"Votre chauffage aujourd'hui", fields:[
+    {k:"energie", type:"radio", label:"Chauffage principal", opts:[["gaz","Gaz naturel"],["propane","Propane"],["fioul","Fioul"],["elec","Radiateurs électriques"],["bois","Poêle à bois"]],
+      warn:H => H.energie === "elec" || H.energie === "bois" ? `Une PAC air-eau chauffe de l'eau : sans radiateurs à eau, comptez leur pose dans le prix du devis. La prime Coup de pouce ne finance pas le remplacement ${H.energie === "bois" ? "d'un poêle" : "de radiateurs électriques"}.` : ""},
+    {k:"bois_app", type:"check", label:"Poêle ou insert à bois en complément", show:H => H.energie !== "bois",
+      help:"Cochez si un appareil au bois chauffe aussi le logement : il s'ajoute à chacun des chauffages ci-dessus."},
+    {k:"bois_appareil", type:"select", wide:true, label:H => H.energie === "bois" ? "Votre appareil au bois" : "Type d'appareil au bois", show:hasWoodH,
+      opts:[["buches_recent","Poêle ou insert à bûches récent"],["buches_ancien","Poêle ou insert à bûches ancien (avant 2005)"],["foyer_ouvert","Cheminée à foyer ouvert"],["granules","Poêle à granulés"]],
+      help:"Pour la même chaleur, un poêle à bûches récent consomme 25 à 70 % de bois en moins qu'un appareil installé avant 2005 {ademe_bois_conso}."},
+    {k:"chaudiere", type:"select", wide:true, label:"Type de chaudière", show:isBoiler,
+      opts:[["standard","Chaudière classique, souvent de plus de 15 ans"],["bt","Chaudière basse température"],["cond","Chaudière à condensation"]],
+      help:"Une chaudière ancienne perd plus de chaleur : la PAC fait alors gagner davantage."},
+    {k:"emetteurs", type:"select", wide:true, label:H => isBoiler(H) ? "Vos émetteurs de chaleur" : "Émetteurs prévus avec la PAC",
+      opts:[["rad_ht","Radiateurs en fonte ou en acier, eau très chaude"],["rad_bt","Radiateurs récents ou basse température"],["plancher","Plancher chauffant"]],
+      help:"Plus l'eau qui y circule est tiède, mieux la PAC fonctionne."},
+    {k:"ecs_src", type:"select", wide:true, label:"Eau chaude sanitaire",
+      opts:H => !isBoiler(H) ? [["elec","Ballon électrique"],["autre","Autre, hors calcul"]] : [["chaudiere","Produite par la chaudière"],["elec","Ballon électrique"],["autre","Autre, hors calcul"]]},
+    {k:"cook_src", type:"radio", label:"Cuisson", show:isGasLike, opts:[["gaz","Plaque au gaz"],["elec","Plaque électrique"]]}
+  ]},
+  {id:"g-app", view:"data", col:1, title:"Autres appareils électriques", intro:"Ils pèsent sur la facture d'électricité et peuvent tourner aux heures de soleil si vous installez des panneaux.", fields:[
+    {k:"seche", type:"check", label:"Sèche-linge", help:"Cochez si vous en avez un ou si vous prévoyez d'en acheter un."},
+    {k:"seche_statut", type:"radio", label:"Ce sèche-linge est", opts:[["inclus","Déjà dans ma facture"],["prevu","Un achat prévu"]], show:H => !!H.seche,
+      help:H => H.seche_statut === "inclus" ? "Sa consommation fait déjà partie du total d'électricité ci-dessus." : "Sa consommation s'ajoute au total d'électricité, avec et sans travaux."},
+    {k:"seche_type", type:"select", wide:true, label:"Type de sèche-linge", show:H => !!H.seche,
+      opts:[["pac","À pompe à chaleur, environ 1,3 kWh par cycle"],["cond","À condensation, environ 3,9 kWh par cycle"],["evac","À évacuation, environ 4 kWh par cycle"]],
+      help:"Cycle coton à pleine charge : 1,2 à 1,8 kWh avec une pompe à chaleur, 3,8 à 5 kWh à condensation, 3,5 à 4,5 kWh à évacuation {seche_cycle} ; un modèle à condensation de 9 kg fait 3,9 kWh {seche_bosch}."},
+    {k:"seche_cycles", type:"num", label:"Cycles par semaine", unit:"cycles", min:0, max:21, show:H => !!H.seche,
+      help:"Un foyer moyen en fait 183 par an, soit 3,5 par semaine, d'après l'ADEME {seche_ademe}.",
+      out:(H,R) => `Environ ${kwh(R.dryer)} par an, soit ${eur(R.dryer * H.prix_elec)}.`,
+      warn:(H,R) => R.appsClip ? "Avec les appareils déjà dans votre facture, c'est plus que le reste de votre électricité hors chauffage : vérifiez le total de la facture." : ""},
+    {k:"seche_jour", type:"check", label:"Je le lance en journée, aux heures de soleil", show:H => !!H.seche,
+      help:"Avec des panneaux, il consomme alors votre propre électricité."},
+    {k:"clim", type:"check", label:"Climatisation", help:"Cochez si vous en avez une ou si vous prévoyez d'en installer une."},
+    {k:"clim_statut", type:"radio", label:"Cette climatisation est", opts:[["inclus","Déjà dans ma facture"],["prevu","Un achat prévu"]], show:H => !!H.clim,
+      help:H => H.clim_statut === "inclus" ? "Sa consommation fait déjà partie du total d'électricité." : "Sa consommation s'ajoute au total d'électricité, avec et sans travaux."},
+    {k:"clim_type", type:"radio", label:"Type de climatiseur", opts:[["split","Fixe (split)"],["mobile","Mobile"]], show:H => !!H.clim,
+      help:"À froid égal, un climatiseur mobile appelle environ 1 100 W, contre 600 W pour un split récent {clim_match}. Seul le froid est compté : le chauffage par un split réversible n'est pas calculé ici."},
+    {k:"clim_kw", type:"num", label:"Puissance frigorifique", unit:"kW", min:.5, max:30, show:H => !!H.clim,
+      help:"Inscrite sur l'appareil, souvent 2,5 à 3,5 kW pour une pièce ; 1 kW de froid fait environ 3 412 BTU/h {clim_btu}. Pour plusieurs appareils, additionnez leurs puissances.",
+      out:(H,R) => `Environ ${kwh(R.clim)} par été, soit ${eur(R.clim * H.prix_elec)}.`},
+    {k:"clim_h", type:"num", label:"Heures d'utilisation par été", unit:"h", min:0, max:3000, show:H => !!H.clim,
+      help:"Les étiquettes énergie comptent 350 heures par été {clim_label}, soit environ 4 heures par jour pendant 3 mois.",
+      warn:(H,R) => R.appsClip ? "Avec les appareils déjà dans votre facture, c'est plus que le reste de votre électricité hors chauffage : vérifiez le total de la facture." : ""},
+    {k:"clim_eff", type:"num", auto:true, label:"Rendement (SEER ou EER)", unit:"", min:1, max:15, show:H => !!H.clim, placeholder:H => "≈ " + fmtIn(C.climEff[H.clim_type]),
+      help:"Froid produit pour 1 kWh d'électricité. Un split de classe A++ a un SEER d'au moins 6,1 {clim_classes} ; un climatiseur mobile mesuré en laboratoire a produit 2 463 W de froid pour 1 105 W consommés {clim_qc}. Laissez vide pour la valeur selon le type.",
+      out:(H,R) => H.clim_eff === "" ? `Valeur utilisée : ${n1.format(R.climEff)}.` : ""},
+  ]},
+  {id:"g-conso", view:"data", col:2, title:"Vos consommations et vos prix", intro:"Reprenez le total des 12 derniers mois de vos factures.", fields:[
+    {k:"conso_gaz", type:"num", label:"Consommation de gaz", unit:"kWh/an", min:0, show:H => H.energie === "gaz",
+      help:"Valeur de départ : le profil chauffé au gaz de la CRE, environ 11 370 kWh {cre_gaz}. Remplacez-la par la vôtre.", out:splitOut, warn:splitWarn},
+    {k:"conso_propane", type:"num", label:"Consommation de propane", unit:"kWh/an", min:0, show:H => H.energie === "propane",
+      help:"Une tonne de propane fait environ 13 800 kWh {propane_kwh}.", out:splitOut, warn:splitWarn},
+    {k:"conso_fioul", type:"num", label:"Consommation de fioul", unit:"litres/an", min:0, show:H => H.energie === "fioul",
+      help:"Un litre de fioul fait environ 10 kWh.", out:splitOut, warn:splitWarn},
+    {k:"bois_steres", type:"num", label:"Bois brûlé par an", unit:"stères", min:0, max:100, show:H => hasWoodH(H) && !isGran(H),
+      help:"Un stère est compté pour 1 700 kWh, entre 1 500 kWh {stere_ademe} et 1 800 kWh pour un feuillu dur sec {stere_kwh}.", out:(H,R) => `Chaleur fournie par le bois : ${kwh(R.woodU)} par an, avec un rendement de ${pct(C.etaBois[H.bois_appareil])}.`},
+    {k:"bois_prix_stere", type:"num", label:"Prix du stère", unit:"€", min:0, max:1000, show:H => hasWoodH(H) && !isGran(H),
+      help:"Environ 98 € TTC en bûches de 33 à 40 cm, hors livraison, en moyenne au 2e trimestre 2026 {stere}. Inscrivez 0 si vous coupez votre bois."},
+    {k:"bois_tonnes", type:"num", label:"Granulés brûlés par an", unit:"tonnes", min:0, max:30, show:H => hasWoodH(H) && isGran(H),
+      help:"Un sac fait 15 kg : 67 sacs font une tonne, soit environ 4 600 kWh {granules}.", out:(H,R) => `Chaleur fournie par le bois : ${kwh(R.woodU)} par an, avec un rendement de ${pct(C.etaBois[H.bois_appareil])}.`},
+    {k:"bois_prix_t", type:"num", label:"Prix de la tonne de granulés", unit:"€", min:0, max:3000, show:H => hasWoodH(H) && isGran(H),
+      help:"397 € la tonne livrée en vrac et 406 € en sacs, en moyenne au 3e trimestre 2026 {granules}."},
+    {k:"prix_gaz", type:"num", label:"Prix du kWh de gaz", unit:"€/kWh", min:0, max:2, show:H => H.energie === "gaz",
+      help:"Prix repère de la CRE pour le chauffage en janvier 2027 : 0,17708 € TTC {cre_gaz}."},
+    {k:"abo_gaz_m", type:"num", label:"Abonnement gaz", unit:"€/mois", min:0, max:500, show:H => H.energie === "gaz",
+      help:"La part fixe seulement, sans les kWh. Prix repère de la CRE : 30,07 € par mois {cre_gaz}."},
+    {k:"prix_propane", type:"num", label:"Prix du kWh de propane", unit:"€/kWh", min:0, max:2, show:H => H.energie === "propane",
+      help:"Environ 0,153 € : 2 114 € la tonne en moyenne en 2026 {propane}."},
+    {k:"abo_propane", type:"num", label:"Location de la citerne et frais fixes", unit:"€/an", min:0, show:H => H.energie === "propane"},
+    {k:"prix_fioul", type:"num", label:"Prix du fioul", unit:"€/litre", min:0, max:5, show:H => H.energie === "fioul",
+      help:"Prix moyen relevé le 4 décembre 2026 : 1,539 € le litre {fioul}."},
+    {k:"conso_elec", type:"num", label:"Consommation d'électricité", unit:"kWh/an", min:0,
+      help:H => H.energie === "elec" ? "Le total de la facture, chauffage compris." : "Le total de la facture, sans la recharge d'une voiture que vous n'avez pas encore.",
+      warn:(H,R) => R.elecShort ? "Ce total est plus faible que le chauffage et l'eau chaude électriques : vérifiez les deux chiffres." : ""},
+    {k:"elec_chauff", type:"num", label:"dont chauffage", unit:"kWh/an", min:0, show:H => H.energie === "elec",
+      help:"La part des radiateurs dans ce total."},
+    {k:"prix_elec", type:"num", label:"Prix du kWh d'électricité", unit:"€/kWh", min:0, max:2,
+      help:"Tarif Bleu, option Base : 0,2001 € TTC jusqu'à 6 kVA, 0,1985 € de 9 à 15 kVA {trve}."},
+    {k:"kva_avant", type:"select", num:true, label:"Puissance du compteur", opts:KVA, out:H => T(`Abonnement : ${eur2(C.abo[H.kva_avant])} par an {trve}.`)},
+    {k:"ve_kwh", type:"num", label:"Recharge d'une voiture électrique à la maison", unit:"kWh/an", min:0,
+      help:"Comptée avec et sans travaux. Exemple : 5 000 km par an à 15,8 kWh aux 100 km, pertes de recharge comprises, font environ 870 kWh."},
+    {k:"ent_chaud", type:"num", label:"Entretien de la chaudière", unit:"€/an", min:0, show:isBoiler,
+      help:"Obligatoire chaque année {entretien}. Valeur de départ : {E}."},
+    {k:"ent_poele", type:"num", label:"Ramonage et entretien du poêle", unit:"€/an", min:0, show:hasWoodH,
+      help:"Ramonage par un professionnel au moins une fois par an {ademe_bois}, deux fois selon le règlement sanitaire de votre département {rsd}. Valeur de départ : {E}."},
+  ]},
+  {id:"g-toit", view:"data", col:2, title:"Votre toit et votre présence", intro:"Pour estimer ce que produiraient des panneaux et la part de cette électricité que vous consommeriez.", fields:[
+    {k:"orient", type:"select", label:"Orientation du toit", opts:[["S","Sud"],["SE","Sud-est"],["SO","Sud-ouest"],["E","Est"],["O","Ouest"]]},
+    {k:"incl", type:"select", num:true, label:"Inclinaison", opts:[[0,"Toit plat"],[15,"15°"],[30,"30°"],[45,"45°"],[60,"60°"],[90,"Façade (90°)"]]},
+    {k:"ombre", type:"select", label:"Ombrage", opts:[["none","Aucun"],["light","Léger"],["strong","Marqué"]]},
+    {k:"prod", type:"num", auto:true, label:"Production par kWc et par an", unit:"kWh", min:300, max:2000, placeholder:(H,R) => "≈ " + n0.format(R.prodAuto),
+      help:"Pour un toit plein sud incliné à 30° dans votre région {kwc}. Laissez vide pour l'estimation, ou reprenez le chiffre de PVGIS pour votre adresse {pvgis}.",
+      out:(H,R) => `Votre toit produirait environ ${n0.format(R.Pyear1 / R.kwc)} kWh par kWc et par an.`},
+    {k:"presence", type:"radio", label:"Présence à la maison en journée", opts:[["absent","Rarement"],["mixte","En partie"],["present","Souvent"]],
+      help:"L'électricité solaire se consomme quand on est là pendant que le soleil brille."},
+    {k:"pilotage", type:"check", label:"Je programme des appareils aux heures de soleil", help:"Lave-linge, ballon d'eau chaude, recharge de la voiture."},
+  ]},
+  {id:"g-pac", view:"res", scen:"pac", title:"La pompe à chaleur", fields:[
+    {k:"devis_pac", type:"num", label:"Prix du devis", unit:"€ TTC", min:0,
+      help:"Pose comprise, TVA à 5,5 %. Valeur de départ : 12 250 €, milieu d'une fourchette de 10 500 à 14 000 € {prix_pac}."},
+    {k:"scop", type:"num", auto:true, label:"Rendement annuel de la PAC (SCOP)", unit:"", min:1, max:6, placeholder:H => "≈ " + fmtIn(C.scop[H.emetteurs]),
+      help:"Chaleur produite pour 1 kWh d'électricité, sur toute l'année. Les PAC air-eau suivies par l'ADEME font 2,8 en moyenne, et environ 0,6 de plus sur plancher chauffant {scop}. Laissez vide pour la valeur selon vos émetteurs.",
+      out:(H,R) => H.scop === "" ? `Valeur utilisée : ${n1.format(R.scop)}.` : ""},
+    {k:"ecs_after", type:"select", wide:true, label:"Eau chaude après travaux", show:H => H.ecs_src !== "autre",
+      opts:[["pac","Ballon relié à la PAC"],["thermo","Chauffe-eau thermodynamique"],["joule","Ballon électrique classique"]]},
+    {k:"induction", type:"check", label:"Passer aussi la cuisson à l'induction", show:H => isGasLike(H) && H.cook_src === "gaz",
+      help:H => H.energie === "gaz" ? "Sans aucun usage du gaz, l'abonnement disparaît." : "Sans aucun usage du propane, la citerne peut être retirée."},
+    {k:"bois_garder", type:"check", label:"Garder le poêle après les travaux", show:H => H.energie !== "bois" && !!H.bois_app,
+      help:"Coché : vous brûlez autant de bois qu'aujourd'hui et la PAC chauffe le reste. Décoché : la PAC chauffe aussi la part du poêle."},
+    {k:"kva_apres", type:"select", num:true, label:"Puissance du compteur après travaux", opts:KVA,
+      help:"Avec une PAC, une plaque à induction et une recharge de voiture, faites vérifier la puissance nécessaire par l'électricien.",
+      out:H => `Abonnement : ${eur2(C.abo[H.kva_apres])} par an.`},
+    {k:"cee", type:"num", auto:true, label:"Prime Coup de pouce proposée", unit:"€", min:0, placeholder:(H,R) => "≈ " + n0.format(R.ceeCalc),
+      help:"Laissez vide pour le barème du 11 décembre 2026 {cee_bareme}, ou inscrivez le montant de l'offre que vous avez reçue."},
+    {k:"aide_locale", type:"num", label:"Autre aide (région, commune…)", unit:"€", min:0,
+      help:"Par exemple la prime « sortie du gaz », versée seulement dans 109 territoires {terr}."},
+    {k:"ent_pac", type:"num", label:"Entretien de la PAC", unit:"€/an", min:0,
+      help:"Visite obligatoire au moins tous les deux ans {entretien} ; un contrat annuel coûte environ 244 € {entretien_pac}. Valeur de départ : {E}."}
+  ]},
+  {id:"g-pv", view:"res", scen:"pv", title:"Les panneaux solaires", fields:[
+    {k:"kwc", type:"num", label:"Puissance des panneaux", unit:"kWc", min:.5, max:36,
+      help:"Au-delà de 9 kWc, la TVA passe de 5,5 % à 20 % {tva_pv}.", warn:H => H.kwc > 9 ? "Au-delà de 9 kWc : TVA à 20 % et prix plus élevé." : ""},
+    {k:"devis_pv", type:"num", auto:true, label:"Prix du devis", unit:"€ TTC", min:0, placeholder:(H,R) => "≈ " + n0.format(R.pvAuto),
+      help:"Laissez vide pour une estimation tirée des prix de 2026 {prix_pv} {E}.", out:(H,R) => `Production de ces panneaux sur votre toit : ${kwh(R.Pyear1)} par an.`},
+    {k:"rachat", type:"num", label:"Tarif d'achat du surplus", unit:"€/kWh", min:0, max:1, help:"1,1 c€ hors taxes depuis le 5 juin 2026, sur 20 ans {rachat}."}
+  ]},
+  {id:"g-fin", view:"res", title:"Financement", fields:[
+    {k:"ptz", type:"check", label:"Financer la PAC par un éco-PTZ", help:"Prêt sans intérêts, jusqu'à 15 000 € pour une seule action {ptz}.",
+      out:(H,R) => R.ptzAmt > 0 ? `${eur(R.ptzAmt)} empruntés : ${eur2(R.ptzM)} par mois pendant ${H.ptz_mois} mois.` : "",
+      warn:(H,R) => H.ptz && R.hasPAC && !R.ptzOK ? "Non accessible : il faut une résidence principale achevée depuis plus de 2 ans." : ""},
+    {k:"ptz_mois", type:"int", label:"Durée du prêt", unit:"mois", min:12, max:180, show:H => H.ptz, help:"15 ans au plus, soit 180 mois."}
+  ]}
+];
+const FIELDS = [], FD = {};
+GROUPS.forEach(g => g.fields.forEach(f => { f.group = g; FIELDS.push(f); FD[f.k] = f; }));
+const val = (x, ...a) => typeof x === "function" ? x(...a) : x;
+const INVALID = {};
+
+function optsHTML(fd){
+  return val(fd.opts, H).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+}
+function fieldHTML(fd){
+  const id = "i-" + fd.k, wide = fd.wide || fd.type === "radio";
+  const desc = `aria-describedby="h-${fd.k} o-${fd.k} w-${fd.k}"`;
+  let ctl;
+  if (fd.type === "select") ctl = `<select id="${id}" data-k="${fd.k}" ${desc}>${optsHTML(fd)}</select>`;
+  else if (fd.type === "check") ctl = `<input type="checkbox" id="${id}" data-k="${fd.k}" ${desc}>`;
+  else if (fd.type === "radio") ctl = `<div class="radios" role="radiogroup" aria-labelledby="l-${fd.k}">` +
+    fd.opts.map(([v, l]) => `<input type="radio" name="r-${fd.k}" id="${id}-${v}" value="${v}" data-k="${fd.k}"><label for="${id}-${v}">${esc(l)}</label>`).join("") + `</div>`;
+  else if (fd.type === "text") ctl = `<input type="text" class="cp" id="${id}" data-k="${fd.k}" inputmode="numeric" maxlength="5" autocomplete="postal-code" ${desc}>`;
+  else ctl = `<input type="text" id="${id}" data-k="${fd.k}" inputmode="decimal" autocomplete="off" ${desc}><span class="unit" aria-hidden="true">${esc(fd.unit || "")}</span>`;
+  const lab = fd.type === "radio" ? `<span class="lab" id="l-${fd.k}"></span>` : `<label for="${id}" id="l-${fd.k}"></label>`;
+  return `<div class="f${wide ? " wide" : ""}" id="f-${fd.k}">${lab}<div class="ctl">${ctl}</div><p class="help" id="h-${fd.k}"></p><p class="out" id="o-${fd.k}"></p><p class="warn" id="w-${fd.k}"></p></div>`;
+}
+function buildForm(){
+  $("#formData").innerHTML = `<div class="fcol">${groupsHTML("data", 1)}</div><div class="fcol">${groupsHTML("data", 2)}</div>`;
+  $("#formRes").innerHTML = groupsHTML("res");
+}
+function groupsHTML(v, col){
+  let html = "";
+  GROUPS.filter(g => g.view === v && (!col || g.col === col)).forEach(g => {
+    html += `<fieldset class="g" id="${g.id}"${g.scen ? ` data-scen="${g.scen}"` : ""}><legend>${g.title}</legend>`;
+    if (g.intro) html += `<p class="gi">${T(g.intro)}</p>`;
+    if (g.scen) html += `<p class="offnote">Pas compris dans le projet choisi en haut de page. Vos réglages sont gardés.</p>`;
+    g.fields.forEach(fd => { html += fieldHTML(fd); });
+    html += `</fieldset>`;
+  });
+  return html;
+}
+function setControls(){
+  FIELDS.forEach(fd => {
+    const v = H[fd.k];
+    if (fd.type === "select"){ const el = $("#i-" + fd.k); el.innerHTML = optsHTML(fd); el.value = String(v); }
+    else if (fd.type === "check") $("#i-" + fd.k).checked = !!v;
+    else if (fd.type === "radio"){ const r = $(`#i-${fd.k}-${v}`); if (r) r.checked = true; }
+    else { const el = $("#i-" + fd.k); el.value = fd.type === "text" ? v : fmtIn(v); el.removeAttribute("aria-invalid"); }
+    delete INVALID[fd.k];
+  });
+}
+let ecsAuto = false;
+function normalize(){
+  if (!isBoiler(H) && H.ecs_src === "chaudiere"){ H.ecs_src = "elec"; ecsAuto = true; }
+  else if (isBoiler(H) && ecsAuto){ if (H.ecs_src === "elec") H.ecs_src = "chaudiere"; ecsAuto = false; }
+  const el = $("#i-ecs_src");
+  const want = val(FD.ecs_src.opts, H).map(o => o[0]).join("|");
+  if (el && el.dataset.opts !== want){ el.innerHTML = optsHTML(FD.ecs_src); el.dataset.opts = want; el.value = H.ecs_src; }
+}
+function updateFields(R){
+  FIELDS.forEach(fd => {
+    const row = $("#f-" + fd.k);
+    const show = fd.show ? !!fd.show(H) : true;
+    row.hidden = !show;
+    $("#l-" + fd.k).textContent = val(fd.label, H);
+    $("#h-" + fd.k).innerHTML = fd.help ? T(val(fd.help, H)) : "";
+    $("#o-" + fd.k).innerHTML = fd.out ? T(fd.out(H, R)) : "";
+    $("#w-" + fd.k).textContent = INVALID[fd.k] || (fd.warn ? fd.warn(H, R) : "");
+    if (fd.placeholder) $("#i-" + fd.k).placeholder = fd.placeholder(H, R);
+  });
+  $$("fieldset.g[data-scen]").forEach(fs => fs.classList.toggle("off", !(fs.dataset.scen === "pac" ? R.hasPAC : R.hasPV)));
+}
+function onInput(e){
+  const el = e.target, k = el.dataset && el.dataset.k;
+  if (!k) return;
+  const fd = FD[k];
+  if (fd.type === "check") H[k] = el.checked;
+  else if (fd.type === "radio") H[k] = el.value;
+  else if (fd.type === "select") H[k] = fd.num ? +el.value : el.value;
+  else if (fd.type === "text") H[k] = el.value.trim();
+  else {
+    const r = parseNum(el.value);
+    if (r === "" && fd.auto){ H[k] = ""; delete INVALID[k]; el.removeAttribute("aria-invalid"); }
+    else if (r === "" || r === null){ INVALID[k] = "Saisissez un nombre."; el.setAttribute("aria-invalid", "true"); update(); return; }
+    else if ((fd.min != null && r < fd.min) || (fd.max != null && r > fd.max)){
+      INVALID[k] = `Saisissez une valeur entre ${n1.format(fd.min)} et ${n1.format(fd.max ?? 1e9)}.`;
+      if (fd.max == null) INVALID[k] = `Saisissez une valeur d'au moins ${n1.format(fd.min)}.`;
+      el.setAttribute("aria-invalid", "true"); update(); return;
+    } else { H[k] = fd.type === "int" ? Math.round(r) : r; delete INVALID[k]; el.removeAttribute("aria-invalid"); }
+  }
+  normalize(); update(); save();
+}
+
+/* ---------- Infobulle ---------- */
+const tip = $("#tip");
+function showTip(html, ev){
+  tip.innerHTML = html; tip.classList.add("show");
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip(){ tip.classList.remove("show"); }
+function bindTips(el){
+  el.addEventListener("pointermove", e => {
+    const t = e.target.closest && e.target.closest("[data-tip]");
+    if (t && el.contains(t)) showTip(t.getAttribute("data-tip"), e); else hideTip();
+  });
+  el.addEventListener("pointerleave", hideTip);
+}
+
+/* ---------- Résultats : barre et volet ---------- */
+function scenPhrase(R){
+  const kw = n1.format(R.kwc) + "\u00a0kWc";
+  return R.sc === "both" ? `une pompe à chaleur et ${kw} de panneaux` : R.sc === "pac" ? "une pompe à chaleur" : `${kw} de panneaux solaires`;
+}
+function renderBar(R, pb){
+  renderBarState();
+  const ks = $("#kSave");
+  ks.classList.toggle("neg", R.savings < 0);
+  ks.innerHTML = R.savings >= 0 ? `<b>${eur(R.savings)}</b><span>économisés par an</span>` : `<b>${eur(-R.savings)}</b><span>de plus par an</span>`;
+  $("#kRac").innerHTML = `<b>${eur(R.rac)}</b><span>à payer après aides</span>`;
+  $("#kPay").innerHTML = `<b>${pb === 0 ? "aussitôt" : payText(pb)}</b><span>pour rentabiliser</span>`;
+}
+function renderHero(R){
+  const s = R.savings;
+  $("#hero").innerHTML = `Avec ${scenPhrase(R)}, votre facture d'énergie passerait de <strong>${eur(R.totB)}</strong> à <strong>${eur(R.totA)}</strong> par an, soit <strong>${s >= 0 ? eur(s) + " d'économie" : eur(-s) + " de plus"}</strong>.`;
+  const d = R.eB - R.eA;
+  let t = d >= 0
+    ? `Vous achèteriez ${kwh(R.eA)} d'énergie par an au lieu de ${kwh(R.eB)}, soit ${pct(R.eB > 0 ? d / R.eB : 0)} de moins.`
+    : `Vous achèteriez ${kwh(R.eA)} d'énergie par an au lieu de ${kwh(R.eB)}.`;
+  if (R.hasPV && R.Ly > 0) t += ` Vos panneaux couvriraient ${pct(R.Ay / R.Ly)} de votre électricité ; vous consommeriez ${pct(R.Py > 0 ? R.Ay / R.Py : 0)} de leur production, le reste serait vendu.`;
+  $("#hero2").textContent = t;
+}
+const boxW = (sel, lo, hi) => { const w = $(sel).clientWidth || hi; return Math.max(lo, Math.min(hi, Math.round(w))); };
+function energySVG(rows, sel, aria){
+  const W = boxW(sel, 320, 660), narrow = W < 520;
+  const padL = narrow ? 96 : 112, padR = narrow ? 104 : 132, rowH = 36, gap = 26, top = 6;
+  const max = Math.max(1, ...rows.map(r => r.segs.reduce((s, x) => s + x[1], 0)));
+  const sx = (W - padL - padR) / max;
+  const H2 = top * 2 + rowH * rows.length + gap * (rows.length - 1);
+  let s = `<svg viewBox="0 0 ${W} ${H2}" role="img" aria-label="${esc(aria)}">`;
+  rows.forEach((row, i) => {
+    const y = top + i * (rowH + gap);
+    s += `<text x="0" y="${y + rowH / 2 + 5}" class="lab-t">${row.lab}</text>`;
+    let x = padL;
+    row.segs.forEach(([k, v, name]) => {
+      if (v < 1) return;
+      const w = v * sx;
+      const tipH = esc(`<b>${name}</b>${kwh(v)} par an${k === "sun" ? " produits et consommés chez vous" : ""}`);
+      s += `<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(1, w - 2).toFixed(1)}" height="${rowH}" rx="3" fill="var(--c-${k})" data-tip="${tipH}"></rect>`;
+      if (w > 66) s += `<text x="${(x + 8).toFixed(1)}" y="${y + rowH / 2 + 5}" font-size="13" font-weight="700" fill="${k === "sun" || k === "bois" ? "var(--on-sun)" : "var(--on-dark)"}" pointer-events="none">${n0.format(v)}${w > 116 ? "\u00a0kWh" : ""}</text>`;
+      x += w;
+    });
+    s += `<text x="${W - padR + 12}" y="${y + rowH / 2 - 2}" class="lab-t">${kwh(row.bought)}</text><text x="${W - padR + 12}" y="${y + rowH / 2 + 15}" class="axis-t">achetés par an</text>`;
+  });
+  return s + "</svg>";
+}
+function legendHTML(R, withSun){
+  const leg = [];
+  if (R.eBcomb > 0) leg.push(`<span><i style="background:var(--c-gaz)"></i>${FUEL[R.fuel]}</span>`);
+  if (R.woodFuel > 0) leg.push(`<span><i style="background:var(--c-bois)"></i>${R.gran ? "Granulés de bois" : "Bois"}</span>`);
+  leg.push(`<span><i style="background:var(--c-grid)"></i>Électricité achetée au réseau</span>`);
+  if (withSun) leg.push(`<span><i style="background:var(--c-sun)"></i>Électricité de vos panneaux</span>`);
+  return leg.join("");
+}
+function renderEnergy(R){
+  const rows = [
+    {lab:"Sans travaux", segs:[["gaz", R.eBcomb, FUEL[R.fuel]], ["bois", R.woodFuel, R.gran ? "Granulés" : "Bois"], ["grid", R.eBgrid, "Électricité achetée"]], bought:R.eB},
+    {lab:"Avec travaux", segs:[["gaz", R.gasLeft, FUEL[R.fuel] + (R.hasPAC ? ", cuisson" : "")], ["bois", R.woodLeft, (R.gran ? "Granulés" : "Bois") + (R.hasPAC ? ", poêle gardé" : "")], ["grid", R.Gy, "Électricité achetée"], ["sun", R.Ay, "Électricité de vos panneaux"]], bought:R.eA}
+  ];
+  $("#energy").innerHTML = energySVG(rows, "#energy", `Énergie achetée par an, sans travaux : ${kwh(R.eB)} ; avec travaux : ${kwh(R.eA)}.`);
+  $("#energyLegend").innerHTML = legendHTML(R, R.hasPV);
+}
+function renderContrib(R){
+  const max = Math.max(1, ...R.contrib.map(c => Math.abs(c.v)));
+  const rows = R.contrib.map(c => {
+    const w = Math.abs(c.v) / max * 50;
+    return `<tr><td class="lab">${esc(c.label)}</td><td class="num sign">${signed(c.v)}</td><td class="hide-m"><div class="cbar" aria-hidden="true"><span class="mid"></span><span class="b ${c.v >= 0 ? "pos" : "neg"}" style="width:${w.toFixed(1)}%"></span></div></td></tr>`;
+  });
+  rows.push(`<tr class="total"><td>${R.savings >= 0 ? "Économie par an" : "Surcoût par an"}</td><td class="num">${signed(R.savings)}</td><td class="hide-m"></td></tr>`);
+  $("#contrib tbody").innerHTML = rows.join("");
+}
+function renderBill(R){
+  const B = R.bill.B, A = R.bill.A, f = FUEL[R.fuel];
+  const rows = [];
+  if (R.boiler) rows.push([`${f}`, `${kwh(R.Ecomb)} puis ${kwh(R.gasLeft)}`, B.comb, A.comb]);
+  if (B.aboComb || A.aboComb) rows.push([R.fuel === "gaz" ? "Abonnement gaz" : "Frais fixes de la citerne", "", B.aboComb, A.aboComb]);
+  if (R.hasWood){
+    const q = v => R.gran ? `${n1.format(v)} t` : `${n1.format(v)} stère${v > 1 ? "s" : ""}`;
+    const qB = R.gran ? H.bois_tonnes : H.bois_steres, qA = R.woodLeft > 0 ? qB : 0;
+    rows.push([R.gran ? "Granulés de bois" : "Bois", `${q(qB)} puis ${q(qA)}`, B.bois, A.bois]);
+  }
+  rows.push(["Électricité achetée", `${kwh(R.eBgrid)} puis ${kwh(R.Gy)}`, B.elec, A.elec]);
+  rows.push([`Abonnement électricité`, `${H.kva_avant} puis ${R.kvaA} kVA`, B.aboElec, A.aboElec]);
+  if (B.ent || A.ent) rows.push([R.hasWood ? "Entretien et ramonage" : "Entretien du chauffage", "", B.ent, A.ent]);
+  if (A.sale) rows.push(["Vente du surplus solaire", `${kwh(R.Sy)} vendus`, 0, A.sale]);
+  $("#bill tbody").innerHTML = rows.map(r => `<tr><td>${esc(r[0])}${r[1] ? `<span class="muted" style="display:block;font-size:13px">${esc(r[1])}</span>` : ""}</td><td class="num">${eur(r[2])}</td><td class="num">${r[3] < 0 ? "−\u00a0" + eur(-r[3]) : eur(r[3])}</td></tr>`).join("")
+    + `<tr class="total"><td>Total par an</td><td class="num">${eur(R.totB)}</td><td class="num">${eur(R.totA)}</td></tr>`;
+}
+function renderBrief(R){
+  const loc = R.loc.ok ? `${R.loc.name} (${R.loc.dept}), ${R.loc.idf ? "Île-de-France, " : ""}zone climatique ${R.loc.zoneSub}` : "Code postal à corriger";
+  const facts = [
+    ["Revenus", `${CAT[R.cat][0]}, profil ${CAT[R.cat][1]} de l'Anah`],
+    ["Lieu", loc],
+    ["Chaleur de chauffage à fournir", R.heatTot > 0 ? `${kwh(R.heatTot)} par an, soit ${n0.format(R.heatTot / H.surface)} kWh par m²` : "—"]
+  ];
+  if (R.boiler){
+    const parts = [`chauffage ${kwh(R.heatFuel)}`];
+    if (R.ecsFuel > 0) parts.push(`eau chaude ${kwh(R.ecsFuel)}`);
+    if (R.cookGas > 0) parts.push(`cuisson ${kwh(R.cookGas)}`);
+    facts.push([`${FUEL[R.fuel]} consommé`, parts.join(", ") + " " + T("{E}")]);
+  }
+  if (R.hasWood) facts.push(["Bois", `${kwh(R.woodU)} de chaleur par an, ${R.woodMain ? "chauffage principal" : "en complément"}`]);
+  if (H.seche) facts.push(["Sèche-linge", `${kwh(R.dryer)} par an, soit ${eur(R.dryer * H.prix_elec)}${H.seche_statut === "prevu" ? ", achat prévu" : ""}`]);
+  if (H.clim) facts.push(["Climatisation", `${kwh(R.clim)} par été, soit ${eur(R.clim * H.prix_elec)}${H.clim_statut === "prevu" ? ", achat prévu" : ""}`]);
+  facts.push(["Prime Coup de pouce", R.ceeOK ? `Accessible : environ ${eur(R.ceeCalc)} au barème` : "Non accessible : " + ceeWhyNot(R)]);
+  facts.push(["Soleil sur votre toit", `Environ ${n0.format(R.Pyear1 / R.kwc)} kWh par kWc et par an`]);
+  $("#briefFacts").innerHTML = facts.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${d.includes("<span") ? d : esc(d)}</dd></div>`).join("");
+  const B = R.bill.B, rows = [];
+  if (R.boiler) rows.push([`${FUEL[R.fuel]}, ${kwh(R.Ecomb)}`, B.comb]);
+  if (B.aboComb) rows.push([R.fuel === "gaz" ? "Abonnement gaz" : "Frais fixes de la citerne", B.aboComb]);
+  if (R.hasWood) rows.push([R.gran ? `Granulés, ${n1.format(H.bois_tonnes)} t` : `Bois, ${n1.format(H.bois_steres)} stère${H.bois_steres > 1 ? "s" : ""}`, B.bois]);
+  const extra = [H.ve_kwh > 0 ? "voiture" : "", R.dryerNew > 0 ? "sèche-linge prévu" : "", R.climNew > 0 ? "climatisation prévue" : ""].filter(Boolean);
+  rows.push([`Électricité, ${kwh(R.eBgrid)}${extra.length ? ", avec " + (extra.length > 1 ? extra.slice(0, -1).join(", ") + " et " + extra[extra.length - 1] : extra[0]) : ""}`, B.elec]);
+  rows.push([`Abonnement électricité, ${H.kva_avant} kVA`, B.aboElec]);
+  if (B.ent) rows.push([R.hasWood ? "Entretien et ramonage" : "Entretien de la chaudière", B.ent]);
+  $("#briefBill tbody").innerHTML = rows.map(r => `<tr><td>${esc(r[0])}</td><td class="num">${eur(r[1])}</td></tr>`).join("") + `<tr class="total"><td>Total par an</td><td class="num">${eur(R.totB)}</td></tr>`;
+  $("#briefEnergy").innerHTML = energySVG([{lab:"Aujourd'hui", segs:[["gaz", R.eBcomb, FUEL[R.fuel]], ["bois", R.woodFuel, R.gran ? "Granulés" : "Bois"], ["grid", R.eBgrid, "Électricité achetée"]], bought:R.eB}], "#briefEnergy", `Énergie achetée aujourd'hui : ${kwh(R.eB)} par an.`);
+  $("#briefLegend").innerHTML = legendHTML(R, false);
+  $("#briefGo").textContent = `Voir les résultats : ${SCEN[H.scenario]}`;
+}
+function renderRecap(R){
+  const heat = R.woodMain ? "poêle à bois" : (R.fuel === "elec" ? "radiateurs électriques" : `chaudière (${FUEL[R.fuel].toLowerCase()})`) + (R.woodComp ? " et poêle à bois" : "");
+  const conso = R.boiler ? `${kwh(R.Ecomb)} de ${FUEL[R.fuel].toLowerCase()}, ` : "";
+  $("#recap").innerHTML = `<b>Vos données :</b> ${H.persons} personne${H.persons > 1 ? "s" : ""}, revenus ${CAT[R.cat][0].toLowerCase()}, ${esc(R.loc.ok ? R.loc.name : "code postal à corriger")} ; ${heat} ; ${conso}${kwh(H.conso_elec)} d'électricité ; facture actuelle de ${eur(R.totB)} par an. <button type="button" data-go="data">Modifier vos données d'entrée</button> ou <button type="button" data-go="sit">revoir votre situation</button>.`;
+}
+function renderScen(){
+  const list = ["both", "pac", "pv"].map(sc => { const r = simulate(H, {scenario:sc}); return {sc, r, pb:breakeven(r, H.hausse)}; });
+  const max = Math.max(1, ...list.map(x => x.r.savings));
+  $("#scenTable tbody").innerHTML = list.map(x => `<tr class="${x.sc === H.scenario ? "on" : ""}"><td class="lab"><button type="button" data-scen="${x.sc}" aria-pressed="${x.sc === H.scenario}">${SCEN[x.sc]}</button></td>
+    <td class="num">${eur(x.r.savings)}</td><td class="hide-m"><div class="sbar" aria-hidden="true"><span style="width:${Math.max(0, x.r.savings / max * 100).toFixed(1)}%"></span></div></td>
+    <td class="num">${eur(x.r.rac)}</td><td class="num">${x.pb === 0 ? "aussitôt" : payText(x.pb)}</td></tr>`).join("");
+}
+
+/* ---------- Aides et coûts ---------- */
+function renderAides(R){
+  const P = plafonds(H.persons, R.loc0.idf);
+  const zoneTxt = R.loc0.idf ? "en Île-de-France" : "hors Île-de-France";
+  const next = R.cat === "tm" ? null : R.cat === "m" ? ["très modestes", P.tm] : R.cat === "i" ? ["modestes", P.m] : ["intermédiaires", P.i];
+  $("#catBox").innerHTML = `<b>Votre catégorie : revenus ${CAT[R.cat][0].toLowerCase()}</b> <span class="muted">(profil ${CAT[R.cat][1]} de l'Anah)</span><p class="just" style="margin-top:4px">`
+    + T(`Ménage de ${H.persons} personne${H.persons > 1 ? "s" : ""} ${zoneTxt}, revenu fiscal de référence de ${eur(H.rfr)}. Plafonds : ${eur(P.tm)} (très modestes), ${eur(P.m)} (modestes), ${eur(P.i)} (intermédiaires) {plafonds}.`)
+    + (next ? ` ${esc(`Vous dépassez le plafond des revenus ${next[0]} de ${eur(H.rfr - next[1])}.`)}` : "") + `</p>`;
+
+  const c = (t, s) => `${esc(t)}${s ? `<span class="muted" style="display:block;font-size:13px">${T(s)}</span>` : ""}`;
+  const rows = [];
+  if (R.hasPAC){
+    rows.push(`<tr class="sub"><td colspan="2">Pompe à chaleur</td></tr>`);
+    rows.push(`<tr><td>${c("Devis, pose comprise", "TVA à 5,5 %")}</td><td class="num">${eur(R.pacCost)}</td></tr>`);
+    const ceeNote = H.cee !== "" ? "Montant de votre offre" : R.ceeOK ? (R.ceeRange[1] > R.ceeRange[0] ? `Barème : de ${eur(R.ceeRange[0])} à ${eur(R.ceeRange[1])} selon l'organisme ; le calcul retient le bas {cee_bareme}` : `Barème pour vos revenus en zone ${R.loc0.zone} {cee_bareme}`) : "Non accessible : " + ceeWhyNot(R);
+    rows.push(`<tr><td>${c("Prime Coup de pouce chauffage", ceeNote)}</td><td class="num">${R.cee ? "−\u00a0" + eur(R.cee) : eur(0)}</td></tr>`);
+    rows.push(`<tr class="dim"><td>${c("MaPrimeRénov'", "Ne finance plus une PAC posée seule depuis le 9 décembre 2026 {mpr_fin}")}</td><td class="num">${eur(0)}</td></tr>`);
+    if (R.aidLoc) rows.push(`<tr><td>${c("Autre aide", "")}</td><td class="num">−\u00a0${eur(R.aidLoc)}</td></tr>`);
+    rows.push(`<tr class="total"><td>Reste à charge de la PAC</td><td class="num">${eur(R.racPac)}</td></tr>`);
+  }
+  if (R.hasPV){
+    rows.push(`<tr class="sub"><td colspan="2">Panneaux solaires, ${n1.format(R.kwc)}\u00a0kWc</td></tr>`);
+    rows.push(`<tr><td>${c("Devis, pose comprise", `TVA à ${R.tvaPv < .1 ? "5,5" : "20"} %${R.pvDevis ? "" : " ; prix estimé {E}"}`)}</td><td class="num">${eur(R.pvCost)}</td></tr>`);
+    rows.push(`<tr class="dim"><td>${c("Prime à l'autoconsommation", "Supprimée depuis le 5 juin 2026 {rachat2}")}</td><td class="num">${eur(0)}</td></tr>`);
+    rows.push(`<tr class="total"><td>Reste à charge des panneaux</td><td class="num">${eur(R.pvCost)}</td></tr>`);
+  }
+  rows.push(`<tr class="sub"><td colspan="2">Au total</td></tr>`);
+  rows.push(`<tr><td>À payer après aides</td><td class="num"><b>${eur(R.rac)}</b></td></tr>`);
+  if (R.ptzAmt > 0){
+    rows.push(`<tr><td>${c("dont éco-PTZ", `${H.ptz_mois} mensualités de ${eur2(R.ptzM)}`)}</td><td class="num">${eur(R.ptzAmt)}</td></tr>`);
+    rows.push(`<tr><td>dont apport comptant</td><td class="num">${eur(R.rac - R.ptzAmt)}</td></tr>`);
+    const net = R.savings / 12 - R.ptzM;
+    rows.push(`<tr><td>${c("Gain net par mois pendant le prêt", "Économie mensuelle moins la mensualité")}</td><td class="num">${signed(net)}</td></tr>`);
+  }
+  $("#costTable tbody").innerHTML = rows.join("");
+
+  const li = (st, txt) => `<li class="${st}"><span class="st">${{ok:"Oui", no:"Non", chk:"À vérifier", wa:"Attention"}[st]}</span><span>${T(txt)}</span></li>`;
+  const items = [
+    li(R.ceeCond.fuel ? "ok" : "no", "La PAC remplace une chaudière au gaz, au fioul ou au propane {sp_cdp}"),
+    li(R.ceeCond.usage ? "ok" : "no", "Résidence principale, occupée par vous ou louée ; une PAC en résidence secondaire n'est pas aidée {eco_cdp}"),
+    li(R.ceeCond.age ? "ok" : "no", "Logement achevé depuis plus de 2 ans"),
+    li("chk", "PAC inscrite sur la liste des modèles agréés par l'État, obligatoire depuis le 1er septembre 2026 {sp_pac}"),
+    li("chk", "Pose par un artisan RGE, facture qui mentionne la dépose de l'ancienne chaudière et son type {sp_cdp}"),
+    li("chk", "Offre de prime acceptée avant de signer le devis")
+  ];
+  if (H.surface < 90) items.push(li("wa", "Barème établi pour une maison de 90 m² et plus : l'offre sera sans doute plus faible {cee_bareme}"));
+  $("#ceeChecks").innerHTML = items.join("");
+}
+function ceeWhyNot(R){
+  if (!R.ceeCond.fuel) return "votre chauffage principal n'est pas une chaudière au gaz, au fioul ou au propane";
+  if (!R.ceeCond.usage) return "pas de prime pour une PAC en résidence secondaire";
+  if (!R.ceeCond.age) return "le logement doit être achevé depuis plus de 2 ans";
+  return "";
+}
+
+/* ---------- Graphiques ---------- */
+function nice(x){ const e = Math.pow(10, Math.floor(Math.log10(x))); const f = x / e; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * e; }
+const MONTHS_S = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+function renderMois(R){
+  const W = boxW("#moisChart", 320, 960), narrow = W < 640;
+  const Hh = narrow ? 280 : 300, pl = narrow ? 46 : 58, pr = 12, pt = 30, pb = 34, pw = W - pl - pr, ph = Hh - pt - pb;
+  const maxRaw = Math.max(1, ...R.M.map(m => Math.max(m.L, m.P)));
+  const step = nice(maxRaw / 4), top = Math.ceil(maxRaw / step) * step;
+  const y = v => pt + ph - v / top * ph;
+  const slot = pw / 12, bw = Math.min(42, slot * .56);
+  let s = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Consommation d'électricité et production solaire, mois par mois. Le tableau sous le graphique donne les chiffres.">`;
+  for (let v = 0; v <= top + 1e-6; v += step){
+    s += `<line x1="${pl}" x2="${W - pr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v === 0 ? "var(--axis)" : "var(--grid-line)"}" stroke-width="1"/>`;
+    s += `<text x="${pl - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="axis-t">${n0.format(v)}</text>`;
+  }
+  s += `<text x="${pl - 8}" y="${pt - 14}" text-anchor="end" class="axis-t">kWh</text>`;
+  R.M.forEach((m, i) => {
+    const x0 = pl + i * slot + (slot - bw) / 2;
+    const yG = y(m.G), yT = y(m.G + m.A);
+    if (m.G > 0) s += `<rect x="${x0.toFixed(1)}" y="${yG.toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - yG).toFixed(1)}" fill="var(--c-grid)" rx="2"/>`;
+    if (m.A > 0.5) s += `<rect x="${x0.toFixed(1)}" y="${yT.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, yG - yT - 2).toFixed(1)}" fill="var(--c-sun)" rx="2"/>`;
+    s += `<text x="${(pl + i * slot + slot / 2).toFixed(1)}" y="${Hh - 12}" text-anchor="middle" class="axis-t">${narrow ? MONTHS_S[i] : MONTHS[i]}</text>`;
+  });
+  if (R.hasPV){
+    const pts = R.M.map((m, i) => [pl + i * slot + slot / 2, y(m.P)]);
+    s += `<path d="M${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L")}" fill="none" stroke="var(--c-sun-line)" stroke-width="2.5" stroke-linejoin="round"/>`;
+    pts.forEach(p => { s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="var(--c-sun-line)" stroke="var(--paper)" stroke-width="2"/>`; });
+    let im = 0; R.M.forEach((m, i) => { if (m.P > R.M[im].P) im = i; });
+    s += `<text x="${pts[im][0].toFixed(1)}" y="${(pts[im][1] - 12).toFixed(1)}" text-anchor="middle" class="lab-t">${narrow ? "Production" : "Production des panneaux"}</text>`;
+  }
+  R.M.forEach((m, i) => {
+    const t = `<b>${MONTHS_L[i]}</b>Consommation : ${kwh(m.L)}` + (R.hasPV ? `<br>dont solaire : ${kwh(m.A)}<br>Achetée au réseau : ${kwh(m.G)}<br>Production : ${kwh(m.P)}<br>Surplus vendu : ${kwh(m.S)}` : "");
+    s += `<rect x="${(pl + i * slot).toFixed(1)}" y="${pt}" width="${slot.toFixed(1)}" height="${ph}" fill="transparent" data-tip="${esc(t)}"/>`;
+  });
+  $("#moisChart").innerHTML = s + "</svg>";
+  const leg = [`<span><i style="background:var(--c-grid)"></i>Électricité achetée au réseau</span>`];
+  if (R.hasPV) leg.push(`<span><i style="background:var(--c-sun)"></i>Électricité solaire consommée chez vous</span>`, `<span><i class="line" style="background:var(--c-sun-line)"></i>Production des panneaux</span>`);
+  $("#moisLegend").innerHTML = leg.join("");
+  $("#moisLead").textContent = R.hasPV
+    ? `Votre consommation d'électricité après travaux, et la part couverte par vos panneaux. En été, ils produisent bien plus que vous ne consommez : le surplus est vendu ${n1.format(H.rachat * 100)} c€ le kWh. En hiver, ${R.hasPAC ? "la PAC consomme surtout quand le soleil manque" : "ils produisent peu"}. Sur l'année, ils couvriraient ${pct(R.Ly > 0 ? R.Ay / R.Ly : 0)} de vos besoins.`
+    : "Sans panneaux, toute l'électricité vient du réseau. Choisissez « PAC et panneaux » en haut de page pour voir ce que le solaire couvrirait.";
+  const head = `<thead><tr><th>Mois</th><th class="num">Consommation</th>${R.hasPV ? `<th class="num">dont solaire</th><th class="num">Achetée</th><th class="num">Production</th><th class="num">Surplus vendu</th>` : ""}</tr></thead>`;
+  const body = R.M.map((m, i) => `<tr><td>${MONTHS_L[i]}</td><td class="num">${kwh(m.L)}</td>${R.hasPV ? `<td class="num">${kwh(m.A)}</td><td class="num">${kwh(m.G)}</td><td class="num">${kwh(m.P)}</td><td class="num">${kwh(m.S)}</td>` : ""}</tr>`).join("")
+    + `<tr class="total"><td>Année</td><td class="num">${kwh(R.Ly)}</td>${R.hasPV ? `<td class="num">${kwh(R.Ay)}</td><td class="num">${kwh(R.Gy)}</td><td class="num">${kwh(R.Py)}</td><td class="num">${kwh(R.Sy)}</td>` : ""}</tr>`;
+  $("#moisTable").innerHTML = head + "<tbody>" + body + "</tbody>";
+}
+function renderSizes(R){
+  const sc = R.hasPAC ? "both" : "pv";
+  const set = [3, 4.5, 6, 9]; if (!set.includes(H.kwc)) set.push(H.kwc); set.sort((a, b) => a - b);
+  const rows = set.map(kw => {
+    const r = simulate(H, {scenario:sc, kwc:kw});
+    const gain = r.sunVal + r.saleVal;
+    return {kw, r, gain, pb: gain > 0 ? r.pvCost / gain : Infinity};
+  });
+  let best = rows[0]; rows.forEach(x => { if (x.pb < best.pb) best = x; });
+  $("#sizesLead").textContent = (R.hasPAC ? "Calculé avec la pompe à chaleur. " : "") +
+    `Le kWh vendu rapporte ${n1.format(H.rachat * 100)} c€, celui que vous n'achetez pas en vaut ${n1.format(H.prix_elec * 100)} c€ : seule l'électricité consommée chez vous rapporte vraiment. Ici, ce sont ${n1.format(best.kw)} kWc qui se rentabilisent le plus vite, à prix constants.`;
+  $("#sizes").innerHTML = `<thead><tr><th>Puissance</th><th class="num">Production</th><th class="num">Consommée chez vous</th><th class="num">Besoins couverts</th><th class="num">Gain par an</th><th class="num">Prix TTC</th><th class="num">Rentabilisé en</th></tr></thead><tbody>` +
+    rows.map(x => `<tr class="${x.kw === H.kwc ? "on" : ""}"><td>${n1.format(x.kw)} kWc${x.kw === H.kwc ? " (votre choix)" : ""}</td><td class="num">${kwh(x.r.Py)}</td><td class="num">${pct(x.r.Py > 0 ? x.r.Ay / x.r.Py : 0)}</td><td class="num">${pct(x.r.Ly > 0 ? x.r.Ay / x.r.Ly : 0)}</td><td class="num">${eur(x.gain)}</td><td class="num">${eur(x.r.pvCost)}</td><td class="num">${payText(x.pb > 30 ? Infinity : x.pb)}</td></tr>`).join("") + `</tbody>`;
+}
+const GROWTH = [[0, "Prix stables"], [0.02, "+2 % par an"], [0.04, "+4 % par an"]];
+function renderCumul(R){
+  const g = H.hausse, pts = cumul(R, g, 20), pb = breakeven(R, g);
+  const W = boxW("#cumChart", 320, 960), narrow = W < 640;
+  const Hh = 270, pl = narrow ? 70 : 78, pr = narrow ? 78 : 96, pt = 22, pbm = 34, pw = W - pl - pr, ph = Hh - pt - pbm;
+  const lo0 = Math.min(0, ...pts.map(p => p.c)), hi0 = Math.max(0, ...pts.map(p => p.c));
+  const step = nice(Math.max(1, hi0 - lo0) / 4), lo = Math.floor(lo0 / step) * step, hi = Math.ceil(hi0 / step) * step || step;
+  const x = yr => pl + yr / 20 * pw, y = v => pt + ph - (v - lo) / (hi - lo) * ph;
+  let s = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Gain cumulé sur 20 ans, reste à charge déduit.">`;
+  for (let v = lo; v <= hi + 1e-6; v += step){
+    s += `<line x1="${pl}" x2="${W - pr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${Math.abs(v) < 1e-6 ? "var(--ink-2)" : "var(--grid-line)"}" stroke-width="${Math.abs(v) < 1e-6 ? 1.5 : 1}"/>`;
+    s += `<text x="${pl - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="axis-t">${v > 0 ? "+" : v < 0 ? "−" : ""}${n0.format(Math.abs(v))}\u00a0€</text>`;
+  }
+  (narrow ? [0, 10, 20] : [0, 5, 10, 15, 20]).forEach(yr => { s += `<text x="${x(yr).toFixed(1)}" y="${Hh - 12}" text-anchor="middle" class="axis-t">${yr === 0 ? "travaux" : "an " + yr}</text>`; });
+  if (pb !== null && pb !== Infinity && pb > 0 && pb <= 20){
+    s += `<line x1="${x(pb).toFixed(1)}" x2="${x(pb).toFixed(1)}" y1="${pt}" y2="${(pt + ph).toFixed(1)}" stroke="var(--ink-2)" stroke-dasharray="4 4"/>`;
+    const right = x(pb) > W - pr - (narrow ? 90 : 230);
+    s += `<text x="${(x(pb) + (right ? -6 : 6)).toFixed(1)}" y="${pt + 12}" text-anchor="${right ? "end" : "start"}" class="lab-t">${narrow ? payText(pb) : "Rentabilisé après " + payText(pb)}</text>`;
+  }
+  s += `<path d="M${pts.map(p => x(p.y).toFixed(1) + "," + y(p.c).toFixed(1)).join("L")}" fill="none" stroke="var(--forest)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const last = pts[pts.length - 1];
+  s += `<circle cx="${x(20).toFixed(1)}" cy="${y(last.c).toFixed(1)}" r="5" fill="var(--forest)" stroke="var(--paper)" stroke-width="2"/>`;
+  s += `<text x="${(x(20) + 10).toFixed(1)}" y="${(y(last.c) + 5).toFixed(1)}" class="lab-t">${signed(last.c)}</text>`;
+  s += `<g id="cumHover" style="display:none"><line id="cumHL" y1="${pt}" y2="${pt + ph}" stroke="var(--ink-2)"/><circle id="cumHC" r="5" fill="var(--forest)" stroke="var(--paper)" stroke-width="2"/></g>`;
+  s += `<rect id="cumHit" x="${pl}" y="${pt}" width="${pw}" height="${ph}" fill="transparent"/>`;
+  const box = $("#cumChart");
+  box.innerHTML = s + "</svg>";
+  box.onpointermove = e => {
+    const svg = box.querySelector("svg"), r = svg.getBoundingClientRect();
+    const sxv = (e.clientX - r.left) / r.width * W;
+    if (sxv < pl - 10 || sxv > W - pr + 10){ $("#cumHover").style.display = "none"; hideTip(); return; }
+    const yr = Math.max(0, Math.min(20, Math.round((sxv - pl) / pw * 20)));
+    const p = pts[yr];
+    $("#cumHover").style.display = "";
+    $("#cumHL").setAttribute("x1", x(yr)); $("#cumHL").setAttribute("x2", x(yr));
+    $("#cumHC").setAttribute("cx", x(yr)); $("#cumHC").setAttribute("cy", y(p.c));
+    showTip(`<b>${yr === 0 ? "Fin des travaux" : "Après " + yr + " an" + (yr > 1 ? "s" : "")}</b>Gain cumulé : ${signed(p.c)}`, e);
+  };
+  box.onpointerleave = () => { const h = $("#cumHover"); if (h) h.style.display = "none"; hideTip(); };
+  $("#growth").innerHTML = GROWTH.map(([v, l], i) => `<input type="radio" name="growth" id="gr-${i}" value="${v}" ${Math.abs(v - g) < 1e-9 ? "checked" : ""}><label for="gr-${i}">${l}</label>`).join("");
+  const reach = pb === null ? "Ce projet ne fait pas économiser : il ne se rentabilise jamais." :
+    pb === 0 ? "Rien à payer après aides : le gain commence tout de suite." :
+    pb > 20 ? `Il ne redevient pas positif en 20 ans (${payText(pb)} au rythme actuel).` :
+    `Il devient positif après ${payText(pb)}.`;
+  $("#cumLead").textContent = `Gain cumulé du projet « ${SCEN[R.sc]} », reste à charge déduit. ${reach} Au bout de 20 ans : ${signed(last.c)}.`;
+}
+
+/* ---------- Règles ---------- */
+const TOPICS = [["all","Tout"],["pac","Pompe à chaleur"],["bois","Poêle à bois"],["pv","Panneaux solaires"],["fin","Financement"],["dem","Démarches"]];
+let topic = "all";
+const RULES = [
+  {t:"pac", title:"MaPrimeRénov' ne finance plus la PAC seule", date:"Depuis le 9 décembre 2026",
+    text:"MaPrimeRénov' ne finance plus l'installation d'une pompe à chaleur : seules les primes CEE, dont le Coup de pouce chauffage, peuvent la financer {mpr_fin}.",
+    you:R => "Aucun montant MaPrimeRénov' n'est compté."},
+  {t:"pac", title:"Prime Coup de pouce chauffage", date:"Barème du 11 décembre 2026",
+    text:"Versée par un fournisseur d'énergie pour remplacer une chaudière au charbon, au fioul ou au gaz par une PAC air-eau. La facture doit mentionner la dépose de l'ancienne chaudière et son type {sp_cdp} ; depuis le 1er septembre 2026, la PAC doit figurer sur la liste des modèles agréés par l'État {sp_pac}. Le montant dépend des revenus et de la zone climatique {cee_bareme}.",
+    you:R => R.ceeOK ? `Environ ${eur(R.ceeCalc)} (revenus ${CAT[R.cat][0].toLowerCase()}, zone ${R.loc0.zone})${R.ceeRange[1] > R.ceeRange[0] ? `, jusqu'à ${eur(R.ceeRange[1])} selon l'organisme` : ""}.` : "Non accessible : " + ceeWhyNot(R) + "."},
+  {t:"pac", title:"Résidence secondaire",
+    text:"Dans une résidence secondaire, la prime Coup de pouce ne finance que des chaudières et des appareils au bois, pas une PAC {eco_cdp}.",
+    you:R => H.usage === "rs" ? "Votre logement est concerné : pas de prime pour la PAC." : "Ne vous concerne pas."},
+  {t:"pac", title:"Entretien obligatoire",
+    text:"Une chaudière s'entretient chaque année ; une PAC de 4 à 70 kW, au moins tous les deux ans, par un professionnel {entretien} {entretien_pac}.",
+    you:R => R.hasPAC ? `Compté dans le calcul : ${eur(R.entB)} par an avant, ${eur(R.entA)} par an après.` : "La chaudière reste : son entretien ne change pas."},
+  {t:"pac", title:"Prime « sortie du gaz »",
+    text:"Elle n'est versée que dans 109 territoires d'électrification {terr} {prime_gaz}. Si votre commune en fait partie, inscrivez-la dans « Autre aide ».",
+    you:R => R.loc0.dept === "77" ? "En Seine-et-Marne, seule la communauté d'agglomération Marne et Gondoire est concernée." : "Vérifiez si votre commune figure dans la liste."},
+  {t:"bois", title:"Poêle à bois et prime Coup de pouce",
+    text:"La prime finance le remplacement d'une chaudière au charbon, au fioul ou au gaz {sp_cdp} : remplacer un poêle à bois par une PAC n'y ouvre pas droit. Garder un poêle en complément ne change rien à la prime.",
+    you:R => R.woodMain ? "Votre chauffage principal est un poêle : pas de prime pour la PAC." : R.woodComp ? "Votre poêle en complément ne change pas la prime." : "Pas d'appareil au bois déclaré."},
+  {t:"bois", title:"Ramonage obligatoire",
+    text:"Le conduit d'un poêle ou d'un insert se ramone par un professionnel au moins une fois par an ; deux ramonages sont recommandés au-delà de 6 m³ de bois ou 2,5 tonnes de granulés, dont un pendant la saison de chauffe {ademe_bois}. Le règlement sanitaire départemental type en impose deux par an {rsd}.",
+    you:R => !R.hasWood ? "Pas d'appareil au bois déclaré." : R.hasPAC && !R.keepWood ? `${eur(H.ent_poele)} par an en moins si le poêle n'est plus utilisé.` : `${eur(H.ent_poele)} par an, comptés avec et sans travaux.`},
+  {t:"bois", title:"Rendement des appareils",
+    text:"Un poêle à bûches récent atteint 75 à 90 % de rendement {rdt_buches}, un poêle à granulés 85 à 98 % {rdt_gran}, contre 15 % pour une cheminée ouverte {guide_bois}. Pour la même chaleur, un poêle à bûches récent consomme 25 à 70 % de bois en moins qu'un appareil installé avant 2005 {ademe_bois_conso}.",
+    you:R => R.hasWood ? `Calcul fait avec un rendement de ${pct(C.etaBois[H.bois_appareil])} pour votre appareil.` : "Pas d'appareil au bois déclaré."},
+  {t:"pv", title:"Vente du surplus", date:"Depuis le 5 juin 2026",
+    text:"Le surplus injecté sur le réseau est acheté 1,1 c€ le kWh hors taxes, sur un contrat de 20 ans indexé de 2 % par an. La prime à l'autoconsommation est supprimée et, jusqu'à 9 kWc, on ne peut plus vendre toute sa production {rachat} {rachat2}.",
+    you:R => R.hasPV ? `${kwh(R.Sy)} vendus par an, soit ${eur(R.saleVal)}.` : "Pas de panneaux dans le projet choisi."},
+  {t:"pv", title:"TVA à 5,5 %",
+    text:"Pour une installation de 9 kWc au plus, sous conditions sur les panneaux ; au-delà, 20 % {tva_pv}.",
+    you:R => `${n1.format(H.kwc)} kWc : TVA à ${H.kwc <= 9 ? "5,5" : "20"} %.`},
+  {t:"pv", title:"Impôt sur la vente",
+    text:"La vente n'est pas imposée si l'installation fait 3 kWc au plus et remplit les autres conditions ; au-delà, les recettes sont imposables comme bénéfices industriels et commerciaux {sp_vente}.",
+    you:R => !R.hasPV ? "Pas de panneaux dans le projet choisi." : H.kwc <= 3 ? "Votre installation serait exonérée." : `Recettes imposables, environ ${eur(R.saleVal)} par an.`},
+  {t:"dem", title:"Déclaration préalable en mairie",
+    text:"Des panneaux sur le toit modifient l'aspect du bâtiment : il faut déposer une déclaration préalable de travaux à la mairie {sp_dp}. Vérifiez aussi le plan local d'urbanisme de votre commune.",
+    you:R => R.hasPV ? "À déposer avant de signer la commande." : "Pas de panneaux dans le projet choisi."},
+  {t:"dem", title:"Raccordement au réseau",
+    text:"La demande de raccordement à Enedis est payante ; son coût dépend de l'installation {sp_vente}.",
+    you:R => R.hasPV ? "Non compté dans le calcul : demandez ce coût à l'installateur." : "Pas de panneaux dans le projet choisi."},
+  {t:"dem", title:"Résilier le gaz",
+    text:"Une fois la PAC et la plaque à induction en service, résiliez le contrat et demandez la suppression du compteur {compteur}.",
+    you:R => !R.hasPAC || R.fuel !== "gaz" ? "Ne vous concerne pas dans ce projet." : R.gasLeft > 0 ? `Vous gardez le gaz pour cuisiner : abonnement cuisson de ${eur2(C.gaz.aboCuissonAn)} par an.` : `Abonnement de ${eur(R.bill.B.aboComb)} par an supprimé.`},
+  {t:"dem", title:"Puissance du compteur",
+    text:"Une PAC, une plaque à induction et une recharge de voiture peuvent appeler beaucoup de puissance en même temps : faites vérifier par l'électricien la puissance à souscrire {E}.",
+    you:R => R.hasPAC && H.kva_apres !== H.kva_avant ? `De ${H.kva_avant} à ${H.kva_apres} kVA : ${eur(R.aboA - R.aboB)} d'abonnement en plus par an.` : `Compteur de ${R.kvaA} kVA.`},
+  {t:"fin", title:"Éco-PTZ", date:"Prolongé jusqu'au 31 décembre 2030",
+    text:"Prêt sans intérêts, jusqu'à 15 000 € pour une seule action comme la PAC {ptz} {ptz27}. À partir du 1er janvier 2027, l'entreprise qui facture les travaux doit être RGE {rge27}. Les panneaux photovoltaïques n'en font pas partie.",
+    you:R => !R.hasPAC ? "Ne concerne que la PAC." : !R.ptzOK ? "Non accessible pour ce logement." : R.ptzAmt > 0 ? `${eur(R.ptzAmt)} sur ${H.ptz_mois} mois : ${eur2(R.ptzM)} par mois.` : "Option non retenue dans le formulaire."},
+  {t:"fin", title:"Catégorie de revenus",
+    text:"Les aides dépendent du revenu fiscal de référence et du nombre de personnes, avec des plafonds plus élevés en Île-de-France {plafonds}.",
+    you:R => `Revenus ${CAT[R.cat][0].toLowerCase()}, profil ${CAT[R.cat][1]}.`}
+];
+function renderChips(){
+  $("#chips").innerHTML = TOPICS.map(([k, l]) => `<button type="button" class="chip" data-t="${k}" aria-pressed="${k === topic}">${l}</button>`).join("");
+}
+function renderRules(R){
+  $("#rules").innerHTML = RULES.filter(r => topic === "all" || r.t === topic).map(r => `<div class="rule"><h3>${esc(r.title)}${r.date ? `<span class="tag">${esc(r.date)}</span>` : ""}</h3><p class="just">${T(r.text)}</p><p class="you"><b>Pour vous</b>${T(r.you(R))}</p></div>`).join("");
+}
+
+/* ---------- Méthode et sources ---------- */
+const METHOD = [
+  ["Votre combustible", "Il est réparti en trois parts. L'eau chaude : 800 kWh de chaleur utile par personne et par an, produite avec un rendement de 65 % (chaudière classique), 70 % (basse température) ou 78 % (condensation). La cuisson au gaz : 150 kWh plus 75 kWh par personne. Le reste est le chauffage {E}."],
+  ["Chaleur à fournir", "La part du chauffage est multipliée par le rendement saisonnier de la chaudière : 78 %, 85 % ou 90 % selon son type {E}, autour du 0,8 moyen relevé par l'ADEME {ademe_pac}. Avec des radiateurs électriques, la chaleur est égale à leur consommation. La chaleur d'un poêle à bois s'y ajoute."],
+  ["Bois", "Un stère est compté pour 1 700 kWh, entre 1 500 kWh {stere_ademe} et 1 800 kWh pour un feuillu dur sec {stere_kwh} {E} ; une tonne de granulés pour 4 600 kWh, ce que donne l'indice Propellet (397 € la tonne pour 8,63 c€ le kWh) {granules}. Rendements : 75 % pour un poêle à bûches récent, bas de la fourchette de 75 à 90 % {rdt_buches} ; 85 % pour un poêle à granulés {rdt_gran} ; 15 % pour une cheminée ouverte {guide_bois} ; 50 % pour un appareil ancien {E}. Si vous gardez le poêle, il fournit la même chaleur qu'aujourd'hui et la PAC le reste ; sinon, la PAC fournit aussi sa chaleur."],
+  ["Pompe à chaleur", "Électricité consommée = chaleur à fournir ÷ SCOP : 2,6 avec des radiateurs anciens, 3,0 avec des radiateurs basse température, 3,5 avec un plancher chauffant, d'après les mesures de l'ADEME (2,8 en moyenne, environ 0,6 de plus sur plancher) {scop}. Eau chaude : 2,3 kWh de chaleur par kWh d'électricité avec un ballon relié à la PAC, 2,6 avec un chauffe-eau thermodynamique, 0,92 avec un ballon électrique {E}."],
+  ["Cuisson", "Une plaque à induction consomme 55 % de l'énergie d'une plaque au gaz pour la même cuisson {E}. Si la cuisson reste au gaz, elle est comptée au prix repère cuisson de la CRE : 0,20961 € le kWh et 152,46 € d'abonnement par an {cre_gaz}."],
+  ["Production solaire", "Puissance × production par kWc de la région × orientation et inclinaison × ombrage. Par défaut, en kWh par kWc et par an : 1 000 en zones H1a et H1b (1 050 en Île-de-France), 1 100 en H1c, 1 050 en H2a, 1 100 en H2b, 1 200 en H2c, 1 300 en H2d et 1 400 en H3, dans les fourchettes publiées {kwc} {pvgis_reg}. L'orientation compte de 100 % (plein sud à 30°) à 55 % (façade est ou ouest), l'ombrage léger pour 95 %, marqué pour 85 % {E}. La production se répartit de 3 % de l'année en janvier à 13 % en juillet {E}."],
+  ["Électricité solaire consommée chez vous", "Pour chaque mois : P × L ÷ (L + k × P), où P est la production, L la consommation qui peut avoir lieu en journée et k un coefficient de présence (2,6 rarement, 2,0 en partie, 1,5 souvent, multiplié par 0,85 si vous programmez des appareils). Sont comptés comme possibles en journée 60 % du chauffage, 50 % de l'eau chaude et 30 % de la recharge, ou la totalité des deux derniers s'ils sont programmés {E}."],
+  ["Consommation mois par mois", "Chauffage réparti selon un hiver type (18 % en janvier, rien en juillet et août), eau chaude et autres usages un peu plus élevés en hiver, recharge de la voiture constante, sèche-linge plus utilisé en hiver (12 % de l'année en décembre, 5,5 % en juillet), climatisation de juin à septembre (38 % en juillet) {E}."],
+  ["Climatisation", "Consommation = puissance frigorifique × heures d'utilisation ÷ rendement. Par défaut, 350 heures par été, la base des étiquettes énergie {clim_label}, et un rendement de 6,1 pour un split, seuil de la classe A++ {clim_classes}, ou de 2,3 pour un climatiseur mobile, ce qu'a mesuré UFC-Que Choisir {clim_qc}. Repère : d'après l'ADEME, un climatiseur mobile consomme près de 710 kWh par an, une climatisation fixe de 240 à 290 kWh {clim_ademe}. Déjà dans votre facture, sa part est retirée du reste de votre électricité ; prévue, elle s'ajoute avec et sans travaux. Elle tourne surtout aux heures chaudes : 90 % de sa consommation compte comme possible aux heures de soleil {E}."],
+  ["Sèche-linge", "Consommation = cycles par semaine × 52 × consommation d'un cycle : 1,3 kWh avec une pompe à chaleur, 3,9 kWh à condensation, 4 kWh à évacuation, dans les fourchettes publiées {seche_cycle} {seche_bosch}. S'il est déjà dans votre facture, sa part est retirée du reste de votre électricité, et le total ne change pas. S'il est prévu, il s'ajoute avec et sans travaux. Lancé en journée, il compte entièrement comme consommation possible aux heures de soleil ; sinon, pour 30 % {E}."],
+  ["Prix des panneaux", "Sans devis : 1 800 € plus 1 200 € par kWc hors taxes, TVA à 5,5 % jusqu'à 9 kWc et à 20 % au-delà, soit 9 495 € pour 6 kWc {prix_pv} {E}."],
+  ["Délai et gain sur 20 ans", "Les panneaux perdent 0,5 % de production par an {E} ; le tarif d'achat du surplus est indexé de 2 % par an {rachat}. Les prix de l'énergie restent constants, sauf si vous choisissez une hausse sous le graphique ; le délai affiché en haut de page suit ce choix."],
+  ["Ce qui n'est pas compté", "Le remplacement de l'onduleur pendant la vie des panneaux, une batterie, l'isolation, le raccordement à Enedis, le changement de puissance du compteur, et tout crédit autre que l'éco-PTZ."],
+  ["Zone climatique", "Déduite du département, selon la carte réglementaire des zones H1a à H3. Elle fixe la prime Coup de pouce et la production solaire par défaut."]
+];
+function renderStatic(){
+  $("#method").innerHTML = METHOD.map(([t, d]) => `<dt>${esc(t)}</dt><dd class="just">${T(d)}</dd>`).join("");
+  $("#srcList").innerHTML = SOURCES.map((s, i) => `<li id="src-${i + 1}"><span class="sid">S${i + 1}</span><span>${esc(s[1])}<br><a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[2])}</a></span></li>`).join("");
+}
+
+/* ---------- Mise à jour générale ---------- */
+let lastR = null;
+function update(){
+  const R = simulate(H);
+  const pb = breakeven(R, H.hausse);
+  lastR = R;
+  updateFields(R);
+  renderBrief(R); renderRecap(R);
+  renderBar(R, pb); renderHero(R); renderEnergy(R); renderContrib(R); renderBill(R); renderScen();
+  renderAides(R); renderMois(R); renderSizes(R); renderCumul(R); renderRules(R);
+}
+
+/* ---------- Thème ---------- */
+const THEMES = ["auto","light","dark"], TLAB = {auto:"auto", light:"clair", dark:"sombre"};
+let theme = "auto";
+try { theme = localStorage.getItem("travaux-theme") || "auto"; } catch(e) {}
+function applyTheme(){
+  if (theme === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", theme);
+  $("#themeBtn").textContent = "Thème : " + TLAB[theme];
+}
+$("#themeBtn").addEventListener("click", () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
+  try { localStorage.setItem("travaux-theme", theme); } catch(e) {}
+  applyTheme();
+});
+
+/* ---------- Vues : données d'entrée, situation ou résultats ---------- */
+let view = "data";
+const VIEW_HASH = {data:"donnees", sit:"situation", res:"simulation"};
+function renderBarState(){
+  const step = document.body.dataset.tab === "sim" && view !== "res" ? view : null;
+  $$(".scen button").forEach(b => {
+    if (b.dataset.go) { b.setAttribute("aria-pressed", String(b.dataset.go === step)); return; }
+    const on = b.dataset.scen === H.scenario;
+    b.setAttribute("aria-pressed", String(on && !step));
+    b.classList.toggle("cur", on && !!step);
+    b.title = on && step ? "Projet dont les chiffres sont affichés" : "";
+  });
+}
+function setView(v){
+  const changed = view !== v;
+  view = v;
+  $$(".view").forEach(el => { el.hidden = el.dataset.view !== v; });
+  document.body.dataset.view = v;
+  renderBarState();
+  if (v === "res" && changed && lastR){ renderEnergy(lastR); renderMois(lastR); renderCumul(lastR); }
+  if (v === "sit" && changed && lastR) renderBrief(lastR);
+}
+function goView(v){
+  showTab("sim"); setView(v);
+  history.pushState(null, "", "#" + VIEW_HASH[v]);
+  toPanelTop();
+}
+
+/* ---------- Onglets ---------- */
+function setBarH(){ const s = $("#sticky"); if (s) document.documentElement.style.setProperty("--barH", s.offsetHeight + "px"); }
+const TAB_HASH = {sim:() => VIEW_HASH[view], reg:() => "regles", met:() => "methode"};
+const HASH_TAB = {donnees:["sim", "data"], situation:["sim", "sit"], simulation:["sim", "res"], aides:["sim", "res"], mois:["sim", "res"], sur20:["sim", "res"], regles:["reg"], methode:["met"]};
+function showTab(t, push){
+  const changed = document.body.dataset.tab !== t;
+  $$('[role="tab"]').forEach(b => { const on = b.dataset.tab === t; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+  ["sim", "reg", "met"].forEach(k => { $("#p-" + k).hidden = k !== t; });
+  document.body.dataset.tab = t;
+  setBarH();
+  renderBarState();
+  if (t === "sim" && changed && lastR){ if (view === "res"){ renderEnergy(lastR); renderMois(lastR); renderCumul(lastR); } else if (view === "sit") renderBrief(lastR); }
+  if (push) history.pushState(null, "", "#" + TAB_HASH[t]());
+}
+function toPanelTop(){ const h = $("header.top"); const y = h.offsetTop + h.offsetHeight; if (window.scrollY > y) window.scrollTo(0, y); }
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (/^src-\d+$/.test(h)){ showTab("met"); const el = document.getElementById(h); if (el) el.scrollIntoView({block:"center"}); return; }
+  const r = h ? HASH_TAB[h] : ["sim", "data"];
+  if (!r) return;
+  showTab(r[0]);
+  if (r[1]) setView(r[1]);
+  const el = ["aides", "mois", "sur20"].includes(h) ? document.getElementById(h) : null;
+  if (el) el.scrollIntoView(); else toPanelTop();
+}
+
+/* ---------- Démarrage ---------- */
+applyTheme();
+buildForm();
+renderStatic();
+renderChips();
+setControls();
+normalize();
+update();
+
+const isText = el => el.tagName === "INPUT" && el.type === "text";
+[$("#formData"), $("#formRes")].forEach(form => {
+form.addEventListener("input", e => { if (isText(e.target)) onInput(e); });
+form.addEventListener("change", e => { if (!isText(e.target)) onInput(e); });
+form.addEventListener("focusout", e => {
+  const el = e.target, k = el.dataset && el.dataset.k;
+  if (!k || !FD[k] || !["num", "int"].includes(FD[k].type) || INVALID[k]) return;
+  el.value = fmtIn(H[k]);
+});
+});
+document.addEventListener("click", e => {
+  const g = e.target.closest("button[data-go]");
+  if (g){ goView(g.dataset.go); return; }
+  const b = e.target.closest("[data-scen]");
+  if (b && b.tagName === "BUTTON"){
+    H.scenario = b.dataset.scen; update(); save();
+    if (document.body.dataset.tab === "sim" && view !== "res") goView("res");
+    return;
+  }
+  const c = e.target.closest(".chip");
+  if (c){ topic = c.dataset.t; renderChips(); renderRules(lastR); }
+});
+$("#growth").addEventListener("change", e => { if (e.target.name === "growth"){ H.hausse = +e.target.value; update(); save(); } });
+$("#resetBtn").addEventListener("click", () => {
+  H = Object.assign({}, H0);
+  try { localStorage.removeItem(LS); } catch(e) {}
+  setControls(); normalize(); update();
+  $("#saveState").textContent = "Valeurs de départ rétablies.";
+});
+bindTips($("#energy")); bindTips($("#moisChart")); bindTips($("#briefEnergy"));
+let rzT = null, lastW = innerWidth;
+addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) < 8) return; lastW = innerWidth; clearTimeout(rzT); rzT = setTimeout(() => { if (lastR){ renderEnergy(lastR); renderMois(lastR); renderCumul(lastR); renderBrief(lastR); } }, 150); });
+if ("ResizeObserver" in window) new ResizeObserver(setBarH).observe($("#sticky")); else addEventListener("resize", setBarH);
+const tablist = $('[role="tablist"]');
+tablist.addEventListener("click", e => { const b = e.target.closest('[role="tab"]'); if (b){ showTab(b.dataset.tab, true); toPanelTop(); } });
+tablist.addEventListener("keydown", e => {
+  const tabs = $$('[role="tab"]'), i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  let j = null;
+  if (e.key === "ArrowRight") j = (i + 1) % tabs.length; else if (e.key === "ArrowLeft") j = (i + tabs.length - 1) % tabs.length;
+  else if (e.key === "Home") j = 0; else if (e.key === "End") j = tabs.length - 1;
+  if (j === null) return;
+  e.preventDefault(); tabs[j].focus(); showTab(tabs[j].dataset.tab, true); toPanelTop();
+});
+addEventListener("hashchange", route);
+addEventListener("popstate", route);
+route();
+})();
+</script>
+</body>
+</html>
