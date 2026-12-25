@@ -1,0 +1,29 @@
+{
+  "name": "Pompe à chaleur et panneaux solaires : simulateur",
+  "short_name": "Simulateur PAC",
+  "description": "Aides, reste à charge et économies d'une pompe à chaleur et de panneaux solaires.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F8FE",
+  "theme_color": "#F2F8FE",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
