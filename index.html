@@ -657,7 +657,8 @@ const SOURCES = [
   ["clim_qc","UFC-Que Choisir – Climatiseurs mobiles : l'efficacité énergétique enjolivée","https://www.quechoisir.org/actualite-climatiseurs-mobiles-l-efficacite-energetique-enjolivee-n44028"],
   ["clim_ademe","Thermor – Climatiseur mobile : consommation d'après l'ADEME","https://www.thermor.fr/nos-conseils/clim-mobile-fonctionnement-prix-limites"],
   ["clim_btu","Selectra – Consommation d'un climatiseur mobile (BTU et kW)","https://selectra.info/energie/guides/conso/climatiseur-mobile"],
-  ["clim_match","Selectra – Climatiseur mobile ou split : le match des consommations","https://selectra.info/energie/actualites/marche/climatiseur-mobile-ou-split-match-consommations"]
+  ["clim_match","Selectra – Climatiseur mobile ou split : le match des consommations","https://selectra.info/energie/actualites/marche/climatiseur-mobile-ou-split-match-consommations"],
+  ["clim_scop4","Selectra – Chauffer avec une pompe à chaleur air-air plutôt qu'avec un radiateur (SCOP de 4 sur l'étiquette)","https://selectra.info/energie/actualites/marche/pac-air-air-chauffage-economie-radiateur"]
 ];
 const SRC = {}; SOURCES.forEach((s, i) => { SRC[s[0]] = i + 1; });
 function T(str){
@@ -691,7 +692,7 @@ const C = {
   scop:{rad_ht:2.6, rad_bt:3.0, plancher:3.5},
   copEcs:{pac:2.3, thermo:2.6, joule:.92},
   stereKwh:1700, granKwhKg:4.6, etaBois:{buches_recent:.75, buches_ancien:.50, foyer_ouvert:.15, granules:.85},
-  seche:{pac:1.3, cond:3.9, evac:4.0}, secheJour:.3, climEff:{split:6.1, mobile:2.3}, climJour:.9,
+  seche:{pac:1.3, cond:3.9, evac:4.0}, secheJour:.3, climEff:{split:6.1, reversible:6.1, mobile:2.3}, climJour:.9, climScop:4,
   ballon:.92, ecsPers:800, cookBase:150, cookPers:75, induction:.55,
   prodZone:{H1a:1000, H1b:1000, H1c:1100, H2a:1050, H2b:1100, H2c:1200, H2d:1300, H3:1400}, prodIdf:1050,
   orient:{
@@ -758,7 +759,7 @@ const H0 = {
   bois_app:false, bois_appareil:"buches_recent", bois_steres:4, bois_prix_stere:98, bois_tonnes:2, bois_prix_t:400, bois_garder:true, ent_poele:120,
   conso_elec:2500, elec_chauff:8000, prix_elec:0.2001, kva_avant:6, abo_elec_m:"", ve_kwh:0,
   seche:false, seche_statut:"inclus", seche_type:"pac", seche_cycles:3.5, seche_jour:false,
-  clim:false, clim_statut:"inclus", clim_type:"split", clim_kw:2.5, clim_h:350, clim_eff:"",
+  clim:false, clim_statut:"inclus", clim_type:"split", clim_kw:2.5, clim_h:350, clim_eff:"", clim_hh:300, clim_scop:"",
   devis_pac:12250, scop:"", ecs_after:"pac", induction:true, kva_apres:9, cee:"", aide_locale:0, ent_chaud:130, ent_pac:120,
   kwc:6, devis_pv:"", orient:"S", incl:30, ombre:"none", prod:"", presence:"mixte", pilotage:false, rachat:0.011,
   ptz:true, ptz_mois:180
@@ -784,9 +785,14 @@ function simulate(H, o){
   const fuel = H.energie, boiler = fuel === "gaz" || fuel === "propane" || fuel === "fioul";
   const woodMain = fuel === "bois", woodComp = !woodMain && !!H.bois_app, hasWood = woodMain || woodComp;
   const gran = H.bois_appareil === "granules";
-  const woodFuel = hasWood ? (gran ? H.bois_tonnes * 1000 * C.granKwhKg : H.bois_steres * C.stereKwh) : 0;
-  const woodCost = hasWood ? (gran ? H.bois_tonnes * H.bois_prix_t : H.bois_steres * H.bois_prix_stere) : 0;
-  const woodU = woodFuel * (C.etaBois[H.bois_appareil] || .75);
+  let woodFuel = hasWood ? (gran ? H.bois_tonnes * 1000 * C.granKwhKg : H.bois_steres * C.stereKwh) : 0;
+  let woodCost = hasWood ? (gran ? H.bois_tonnes * H.bois_prix_t : H.bois_steres * H.bois_prix_stere) : 0;
+  let woodU = woodFuel * (C.etaBois[H.bois_appareil] || .75);
+  const rev = !!H.clim && H.clim_type === "reversible";
+  const climScop = H.clim_scop === "" ? C.climScop : H.clim_scop;
+  const climQ = rev ? H.clim_kw * H.clim_hh : 0;
+  const climHE = climQ > 0 ? climQ / climScop : 0;
+  const climPrev = rev && H.clim_statut === "prevu";
 
   let Ecomb = 0, u = 0;
   if (fuel === "gaz"){ Ecomb = H.conso_gaz; u = H.prix_gaz; }
@@ -803,20 +809,28 @@ function simulate(H, o){
     ecsFuel *= f; cookGas *= f; scaled = true;
     if (ecsSrc === "chaudiere") ecsU = ecsFuel * C.etaEcs[H.chaudiere];
   }
-  const heatFuel = boiler ? Math.max(0, Ecomb - ecsFuel - cookGas) : 0;
-  const heatU = boiler ? heatFuel * C.eta[H.chaudiere] : fuel === "elec" ? H.elec_chauff : 0;
-  const elecHeatB = fuel === "elec" ? H.elec_chauff : 0;
+  let heatFuel = boiler ? Math.max(0, Ecomb - ecsFuel - cookGas) : 0;
+  // Climatiseur réversible prévu : sa chaleur remplace d'autant celle du chauffage principal, avec et sans travaux.
+  let climDisp = 0, climDispFuel = 0;
+  if (climPrev && climQ > 0){
+    if (boiler){ const eta = C.eta[H.chaudiere]; climDisp = Math.min(climQ, heatFuel * eta); climDispFuel = climDisp / eta; heatFuel -= climDispFuel; Ecomb = ecsFuel + cookGas + heatFuel; }
+    else if (fuel === "elec"){ climDisp = climDispFuel = Math.min(climQ, H.elec_chauff); }
+    else if (woodMain && woodU > 0){ climDisp = Math.min(climQ, woodU); const f = (woodU - climDisp) / woodU; climDispFuel = woodFuel * (1 - f); woodFuel *= f; woodCost *= f; woodU -= climDisp; }
+  }
+  const elecHeatB = fuel === "elec" ? H.elec_chauff - climDisp : 0;
+  const heatU = boiler ? heatFuel * C.eta[H.chaudiere] : fuel === "elec" ? elecHeatB : 0;
   const heatTot = heatU + woodU;
   const ecsElecB = ecsSrc === "elec" ? ecsU / C.ballon : 0;
   const needE = elecHeatB + ecsElecB;
   const elecShort = H.conso_elec < needE;
-  const consoE = Math.max(H.conso_elec, needE);
+  const consoE = Math.max(H.conso_elec - (fuel === "elec" ? climDisp : 0), needE);
   const dryer = H.seche ? H.seche_cycles * 52 * (C.seche[H.seche_type] || 1.3) : 0;
   const climEff = H.clim_eff === "" ? C.climEff[H.clim_type] : H.clim_eff;
   const clim = H.clim ? H.clim_kw * H.clim_h / climEff : 0;
   const apps = [
     {kwh:dryer, on:!!H.seche, prevu:H.seche_statut === "prevu", sh:SH.seche, w:H.seche_jour ? 1 : C.secheJour},
-    {kwh:clim, on:!!H.clim, prevu:H.clim_statut === "prevu", sh:SH.clim, w:C.climJour}
+    {kwh:clim, on:!!H.clim, prevu:H.clim_statut === "prevu", sh:SH.clim, w:C.climJour},
+    {kwh:climHE, on:rev, prevu:H.clim_statut === "prevu", sh:SH.heat, w:C.day.heat, heat:true}
   ].filter(x => x.on && x.kwh > 0);
   const room = consoE - needE;
   const inWant = apps.filter(x => !x.prevu).reduce((s, x) => s + x.kwh, 0);
@@ -826,7 +840,7 @@ function simulate(H, o){
   const appsNew = apps.filter(x => x.prevu).reduce((s, x) => s + x.kwh, 0);
   const appsIn = apps.filter(x => !x.prevu).reduce((s, x) => s + x.eff, 0);
   const dryerNew = H.seche && H.seche_statut === "prevu" ? dryer : 0;
-  const climNew = H.clim && H.clim_statut === "prevu" ? clim : 0;
+  const climNew = H.clim && H.clim_statut === "prevu" ? clim + climHE : 0;
   const baseE = room - appsIn;
   const ve = H.ve_kwh, p = H.prix_elec;
 
@@ -867,12 +881,13 @@ function simulate(H, o){
   for (let m = 0; m < 12; m++){
     const b = baseE * SH.base[m], v = ve / 12, c = cookE / 12, h = loadHeat * SH.heat[m], e = loadEcs * SH.ecs[m];
     const d = apps.reduce((s, x) => s + x.eff * x.sh[m], 0), dDay = apps.reduce((s, x) => s + x.eff * x.sh[m] * x.w, 0);
+    const dH = apps.reduce((s, x) => s + (x.heat ? x.eff * x.sh[m] : 0), 0);
     const L = b + v + c + h + e + d;
     const Le = b + c + v * wV + h * C.day.heat + e * wE + dDay;
     const P = Pyear * SH.pv[m];
     let A = (P > 0 && Le > 0) ? P * Le / (Le + k * P) : 0;
     A = Math.min(A, P, L);
-    M.push({L, P, A, G:L - A, S:P - A, h, e, o:b + v + c + d});
+    M.push({L, P, A, G:L - A, S:P - A, h:h + dH, e, o:b + v + c + d - dH});
     Ly += L; Ay += A; Py += P; Gy += L - A; Sy += P - A;
   }
 
@@ -927,7 +942,7 @@ function simulate(H, o){
     elecHeatB, ecsElecB, needE, elecShort, consoE, baseE, ve, p, scop, scopAuto, loadHeat, loadEcs, cookE, gasLeft, gasLeftCost, aboLeft,
     entA, entB, kvaA, aboA, aboB, aboPac, aboAuto, prodAuto, prodSpec, Pyear1, Pyear, M, Ly, Ay, Py, Gy, Sy, bill, totB, totA, savings, sunVal, saleVal,
     woodMain, woodComp, hasWood, gran, woodFuel, woodCost, woodU, keepWood, woodLeft, woodLeftCost, heatTot,
-    dryer, dryerNew, clim, climNew, climEff, appsNew, appsIn, appsClip,
+    dryer, dryerNew, clim, climNew, climEff, appsNew, appsIn, appsClip, rev, climScop, climQ, climHE, climDisp, climDispFuel,
     contrib, eB:Ecomb + woodFuel + consoE + ve + appsNew, eA:gasLeft + woodLeft + Gy, eBcomb:Ecomb, eBgrid:consoE + ve + appsNew, pacCost, ceeCond, ceeOK, ceeRange, ceeCalc, cee,
     aidLoc, aidPac, racPac, tvaPv, pvAuto, pvDevis, pvCost, rac, ptzOK, ptzAmt, ptzM};
 }
@@ -1017,17 +1032,29 @@ const GROUPS = [
     {k:"clim", type:"check", label:"Climatisation", help:"Cochez si vous en avez une ou si vous prévoyez d'en installer une."},
     {k:"clim_statut", type:"radio", label:"Cette climatisation est", opts:[["inclus","Déjà dans ma facture"],["prevu","Un achat prévu"]], show:H => !!H.clim,
       help:H => H.clim_statut === "inclus" ? "Sa consommation fait déjà partie du total d'électricité." : "Sa consommation s'ajoute au total d'électricité, avec et sans travaux."},
-    {k:"clim_type", type:"radio", label:"Type de climatiseur", opts:[["split","Fixe (split)"],["mobile","Mobile"]], show:H => !!H.clim,
-      help:"À froid égal, un climatiseur mobile appelle environ 1 100 W, contre 600 W pour un split récent {clim_match}. Seul le froid est compté : le chauffage par un split réversible n'est pas calculé ici."},
+    {k:"clim_type", type:"radio", label:"Type de climatiseur", opts:[["split","Split froid seul"],["reversible","Split réversible"],["mobile","Mobile"]], show:H => !!H.clim,
+      help:H => (H.clim_type === "reversible" ? "Un split réversible rafraîchit l'été et chauffe l'hiver : c'est une pompe à chaleur air-air, et les deux saisons sont comptées. " : "") + "À froid égal, un climatiseur mobile appelle environ 1 100 W, contre 600 W pour un split récent {clim_match}."},
     {k:"clim_kw", type:"num", label:"Puissance frigorifique", unit:"kW", min:.5, max:30, show:H => !!H.clim,
-      help:"Inscrite sur l'appareil, souvent 2,5 à 3,5 kW pour une pièce ; 1 kW de froid fait environ 3 412 BTU/h {clim_btu}. Pour plusieurs appareils, additionnez leurs puissances.",
+      help:H => "Inscrite sur l'appareil, souvent 2,5 à 3,5 kW pour une pièce ; 1 kW de froid fait environ 3 412 BTU/h {clim_btu}. Pour plusieurs appareils, additionnez leurs puissances." + (H.clim_type === "reversible" ? " La puissance de chauffage d'un réversible est proche : elle sert aussi pour l'hiver." : ""),
       out:(H,R) => `Environ ${kwh(R.clim)} par été, soit ${eur(R.clim * H.prix_elec)}.`},
     {k:"clim_h", type:"num", label:"Heures d'utilisation par été", unit:"h", min:0, max:3000, show:H => !!H.clim,
       help:"Les étiquettes énergie comptent 350 heures par été {clim_label}, soit environ 4 heures par jour pendant 3 mois.",
       warn:(H,R) => R.appsClip ? "Avec les appareils déjà dans votre facture, c'est plus que le reste de votre électricité hors chauffage : vérifiez le total de la facture." : ""},
-    {k:"clim_eff", type:"num", auto:true, label:"Rendement (SEER ou EER)", unit:"", min:1, max:15, show:H => !!H.clim, placeholder:H => "≈ " + fmtIn(C.climEff[H.clim_type]),
+    {k:"clim_eff", type:"num", auto:true, label:H => H.clim_type === "reversible" ? "Rendement en froid (SEER)" : "Rendement (SEER ou EER)", unit:"", min:1, max:15, show:H => !!H.clim, placeholder:H => "≈ " + fmtIn(C.climEff[H.clim_type]),
       help:"Froid produit pour 1 kWh d'électricité. Un split de classe A++ a un SEER d'au moins 6,1 {clim_classes} ; un climatiseur mobile mesuré en laboratoire a produit 2 463 W de froid pour 1 105 W consommés {clim_qc}. Laissez vide pour la valeur selon le type.",
       out:(H,R) => H.clim_eff === "" ? `Valeur utilisée : ${n1.format(R.climEff)}.` : ""},
+    {k:"clim_hh", type:"num", label:"Heures de chauffage par hiver", unit:"h", min:0, max:4000, show:H => !!H.clim && H.clim_type === "reversible",
+      help:"Mettez 0 si elle ne sert qu'à rafraîchir. Par défaut, 300 heures, soit environ 2 heures par jour de novembre à mars {E}.",
+      out:(H,R) => {
+        if (!(R.climQ > 0)) return "";
+        let t = `Environ ${kwh(R.climQ)} de chaleur pour ${kwh(R.climHE)} d'électricité, soit ${eur(R.climHE * H.prix_elec)} par hiver.`;
+        if (H.clim_statut === "inclus") t += " Cette chaleur est déjà comprise dans vos consommations ; avec la PAC, on suppose que vous vous en servez autant.";
+        else if (R.climDisp > 0) t += R.boiler ? ` Elle remplacerait environ ${kwh(R.climDispFuel)} de ${FUEL[R.fuel].toLowerCase()} par an, avec et sans travaux.` : R.fuel === "elec" ? ` Elle remplacerait environ ${kwh(R.climDisp)} de radiateurs électriques par an.` : ` Elle remplacerait environ ${kwh(R.climDisp)} de chaleur du poêle par an.`;
+        return t;
+      }},
+    {k:"clim_scop", type:"num", auto:true, label:"Rendement en chauffage (SCOP)", unit:"", min:1, max:8, show:H => !!H.clim && H.clim_type === "reversible" && H.clim_hh > 0, placeholder:() => "≈ " + fmtIn(C.climScop),
+      help:"Chaleur produite pour 1 kWh d'électricité, sur l'hiver. La classe A+ en chauffage demande un SCOP d'au moins 4 {clim_classes} ; c'est souvent le chiffre affiché sur l'étiquette d'un réversible {clim_scop4}. Laissez vide pour 4.",
+      out:(H,R) => H.clim_scop === "" ? `Valeur utilisée : ${n1.format(R.climScop)}.` : ""},
   ]},
   {id:"g-conso", view:"data", col:2, title:"Vos consommations et vos prix", advTitle:"Prix, abonnements et entretien", intro:"Reprenez le total des 12 derniers mois de vos factures.", fields:[
     {k:"conso_gaz", type:"num", label:"Consommation de gaz", unit:"kWh/an", min:0, show:H => H.energie === "gaz",
@@ -1402,7 +1429,7 @@ function renderBrief(R){
   }
   if (R.hasWood) facts.push(["Bois", `${kwh(R.woodU)} de chaleur par an, ${R.woodMain ? "chauffage principal" : "en complément"}`]);
   if (H.seche) facts.push(["Sèche-linge", `${kwh(R.dryer)} par an, soit ${eur(R.dryer * H.prix_elec)}${H.seche_statut === "prevu" ? ", achat prévu" : ""}`]);
-  if (H.clim) facts.push(["Climatisation", `${kwh(R.clim)} par été, soit ${eur(R.clim * H.prix_elec)}${H.clim_statut === "prevu" ? ", achat prévu" : ""}`]);
+  if (H.clim) facts.push(["Climatisation", (R.climHE > 0 ? `${kwh(R.clim)} l'été et ${kwh(R.climHE)} l'hiver, soit ${eur((R.clim + R.climHE) * H.prix_elec)}` : `${kwh(R.clim)} par été, soit ${eur(R.clim * H.prix_elec)}`) + (H.clim_statut === "prevu" ? ", achat prévu" : "")]);
   facts.push(["Prime Coup de pouce", R.ceeOK ? `Accessible : environ ${eur(R.ceeCalc)} au barème` : "Non accessible : " + ceeWhyNot(R)]);
   facts.push(["Soleil sur votre toit", `Environ ${n0.format(R.Pyear1 / R.kwc)} kWh par kWc et par an`]);
   $("#briefFacts").innerHTML = facts.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${d.includes("<span") ? d : esc(d)}</dd></div>`).join("");
@@ -1718,7 +1745,7 @@ const METHOD = [
   ["Production solaire", "Puissance × production par kWc de la région × orientation et inclinaison × ombrage. Par défaut, en kWh par kWc et par an : 1 000 en zones H1a et H1b (1 050 en Île-de-France), 1 100 en H1c, 1 050 en H2a, 1 100 en H2b, 1 200 en H2c, 1 300 en H2d et 1 400 en H3, dans les fourchettes publiées {kwc} {pvgis_reg}. L'orientation compte de 100 % (plein sud à 30°) à 55 % (façade est ou ouest), l'ombrage léger pour 95 %, marqué pour 85 % {E}. La production se répartit de 3 % de l'année en janvier à 13 % en juillet {E}."],
   ["Électricité solaire consommée chez vous", "Pour chaque mois : P × L ÷ (L + k × P), où P est la production, L la consommation qui peut avoir lieu en journée et k un coefficient de présence (2,6 rarement, 2,0 en partie, 1,5 souvent, multiplié par 0,85 si vous programmez des appareils). Sont comptés comme possibles en journée 60 % du chauffage, 50 % de l'eau chaude et 30 % de la recharge, ou la totalité des deux derniers s'ils sont programmés {E}."],
   ["Consommation mois par mois", "Chauffage réparti selon un hiver type (18 % en janvier, rien en juillet et août), eau chaude et autres usages un peu plus élevés en hiver, recharge de la voiture constante, sèche-linge plus utilisé en hiver (12 % de l'année en décembre, 5,5 % en juillet), climatisation de juin à septembre (38 % en juillet) {E}."],
-  ["Climatisation", "Consommation = puissance frigorifique × heures d'utilisation ÷ rendement. Par défaut, 350 heures par été, la base des étiquettes énergie {clim_label}, et un rendement de 6,1 pour un split, seuil de la classe A++ {clim_classes}, ou de 2,3 pour un climatiseur mobile, ce qu'a mesuré UFC-Que Choisir {clim_qc}. Repère : d'après l'ADEME, un climatiseur mobile consomme près de 710 kWh par an, une climatisation fixe de 240 à 290 kWh {clim_ademe}. Déjà dans votre facture, sa part est retirée du reste de votre électricité ; prévue, elle s'ajoute avec et sans travaux. Elle tourne surtout aux heures chaudes : 90 % de sa consommation compte comme possible aux heures de soleil {E}."],
+  ["Climatisation", "Consommation = puissance frigorifique × heures d'utilisation ÷ rendement. Par défaut, 350 heures par été, la base des étiquettes énergie {clim_label}, et un rendement de 6,1 pour un split, seuil de la classe A++ {clim_classes}, ou de 2,3 pour un climatiseur mobile, ce qu'a mesuré UFC-Que Choisir {clim_qc}. Repère : d'après l'ADEME, un climatiseur mobile consomme près de 710 kWh par an, une climatisation fixe de 240 à 290 kWh {clim_ademe}. Déjà dans votre facture, sa part est retirée du reste de votre électricité ; prévue, elle s'ajoute avec et sans travaux. Elle tourne surtout aux heures chaudes : 90 % de sa consommation compte comme possible aux heures de soleil {E}. Un split réversible chauffe aussi l'hiver : chaleur fournie = puissance × heures de chauffage (300 par défaut {E}), électricité = chaleur ÷ SCOP, 4 par défaut, seuil de la classe A+ en chauffage {clim_classes} et valeur courante sur les étiquettes {clim_scop4}. Cette électricité suit le profil du chauffage. Déjà dans votre facture, sa chaleur est comprise dans vos consommations et l'on suppose que vous vous en servez autant avec la PAC ; prévue, sa chaleur remplace d'autant celle de votre chauffage principal, avec et sans travaux."],
   ["Sèche-linge", "Consommation = cycles par semaine × 52 × consommation d'un cycle : 1,3 kWh avec une pompe à chaleur, 3,9 kWh à condensation, 4 kWh à évacuation, dans les fourchettes publiées {seche_cycle} {seche_bosch}. S'il est déjà dans votre facture, sa part est retirée du reste de votre électricité, et le total ne change pas. S'il est prévu, il s'ajoute avec et sans travaux. Lancé en journée, il compte entièrement comme consommation possible aux heures de soleil ; sinon, pour 30 % {E}."],
   ["Prix des panneaux", "Sans devis : 1 800 € plus 1 200 € par kWc hors taxes, TVA à 5,5 % jusqu'à 9 kWc et à 20 % au-delà, soit 9 495 € pour 6 kWc {prix_pv} {E}."],
   ["Délai et gain sur 20 ans", "Les panneaux perdent 0,5 % de production par an {E} ; le tarif d'achat du surplus est indexé de 2 % par an {rachat}. Les prix de l'énergie restent constants, sauf si vous choisissez une hausse sous le graphique ; le délai affiché en haut de page suit ce choix."],
